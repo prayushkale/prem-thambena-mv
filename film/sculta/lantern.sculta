@@ -1,0 +1,44 @@
+units("mm")
+# akash kandil: an eight-pointed paper star with cut-out windows, gold edges, a glowing heart and paper tails
+def star(R, r, n) = [((R if i % 2 == 0 else r)*cos(pi*i/n + pi/n), (R if i % 2 == 0 else r)*sin(pi*i/n + pi/n)) for i in range(2*n)]
+_pt = cone(46, 2, 118, segs=4)
+points = _pt | rot(0,90,0) | move(118,0,0) | radial(8, axis=y) | mat("paper_orange", color=(0.98,0.42,0.06), roughness=0.7, emissive=(1.0,0.27,0.015), emissive_strength=0.34)
+heart = sphere(76, segs=8, rings=6) | mat("paper_yellow", color=(1.0,0.78,0.22), roughness=0.7, emissive=(1.0,0.58,0.10), emissive_strength=0.8)
+# cut-paper windows: the bright tissue inside shows through
+_wn = extrude2d([(-24,0),(2,-9),(26,0),(2,9)], 0, 1.4, plane="xz") | rot(0,0,14.8)
+_w2 = extrude2d(circle2d(4.2, segs=16), 0, 1.4, plane="xz") | rot(0,0,14.8)
+windows = (_wn | rot(45,0,0) | move(95,-16.8,-16.8)) | add(_wn | rot(-45,0,0) | move(95,-16.8,16.8)) | add(_w2 | rot(45,0,0) | move(132,-9.6,-9.6)) | add(_w2 | rot(-45,0,0) | move(132,-9.6,9.6)) | radial(8, axis=y) | mat("paper_glow", color=(1.0,0.80,0.36), roughness=0.7, emissive=(1.0,0.70,0.22), emissive_strength=2.6)
+_edge = tube([(60,0,0),(178,0,0)], r=1.6)
+gold = _edge | radial(8, axis=y) | mat("gold_foil", color=(0.95,0.72,0.25), metallic=1.0, roughness=0.3)
+_rose = torus(10, 2.2, segs=24, rings=8) | rot(90,0,0) | mat("gold_foil", color=(0.95,0.72,0.25), metallic=1.0, roughness=0.3)
+inst(_rose, at=[(66*cos(pi*i/4), -34, 66*sin(pi*i/4)) for i in range(8)], name="rose")
+# a second, smaller star of pink paper between the eight points, and layered rosette petals at the heart
+_p2 = cone(27, 1.5, 74, segs=4) | rot(0,90,0) | move(100,0,0)
+points2 = _p2 | radial(8, axis=y) | rot(0,22.5,0) | mat("paper_pink", color=(0.90,0.10,0.34), roughness=0.75, emissive=(0.9,0.06,0.2), emissive_strength=0.5)
+_petal = extrude2d([(0,0),(12,6),(24,9),(29,4),(33,0),(29,-4),(24,-9),(12,-6)], -0.6, 0.6, plane="xz")
+petals_back = _petal | move(18,0,0) | radial(16, axis=y) | move(0,-78,0) | mat("paper_pink", color=(0.90,0.10,0.34), roughness=0.75, emissive=(0.9,0.06,0.2), emissive_strength=0.45)
+petals_front = _petal | scale(0.68,1,0.68) | move(9,0,0) | radial(12, axis=y) | move(0,-81,0) | mat("paper_yellow", color=(1.0,0.78,0.22), roughness=0.7, emissive=(1.0,0.58,0.10), emissive_strength=0.55)
+boss = sphere(12, segs=24, rings=12) | move(0,-83,0) | mat("gold_foil", color=(0.95,0.72,0.25), metallic=1.0, roughness=0.3)
+# rings of cut-out dots, bamboo ribs that show as darker lines through the paper, and beads at the tips
+_dot = extrude2d(circle2d(2.2, segs=12), 0, 1.2, plane="xz")
+dots = [_dot | move(86 + 11*i, -(46 - (86 + 11*i - 59)*0.37)*0.72, 0) for i in range(6)] | union() | radial(8, axis=y) | mat("paper_glow", color=(1.0,0.80,0.36), roughness=0.7, emissive=(1.0,0.70,0.22), emissive_strength=2.6)
+_rib = tube([(62,-30,-30),(176,-1,-1)], r=1.1)
+ribs = [_rib, _rib | mirror(z)] | union() | radial(8, axis=y) | mat("gold_foil", color=(0.95,0.72,0.25), metallic=1.0, roughness=0.3)
+inst(sphere(3.6, segs=14, rings=8) | mat("gold_foil", color=(0.95,0.72,0.25), metallic=1.0, roughness=0.3), at=[(180*cos(pi*i/4), 0, 180*sin(pi*i/4)) for i in range(8)], name="bead")
+# fringes of fine cut paper under the four lower points and tassels at the two sides. Nothing hangs where the dancers swing
+_fl = extrude2d([(-1.3,0),(1.3,0),(1.1,-30),(0,-34),(-1.1,-30)], -0.25, 0.25, plane="xz") | mat("paper_pink", color=(0.90,0.10,0.34), roughness=0.75, emissive=(0.8,0.06,0.2), emissive_strength=0.35)
+_at = [(sx*(t*0.7071) + 0, 0, -t*0.7071 - 8) for sx in (-1, 1) for t in (112, 120, 128, 136, 144, 152, 160)]
+inst(_fl, at=_at, rot=[(6*rand(i,1) - 3, 8*rand(i,2) - 4, 50*rand(i,3) - 25) for i in range(len(_at))], name="fringe")
+_st = [(sx*(176 - 5*(k%3)) + 3.4*(k - 3), 5*(k%2) - 2.5, -4) for sx in (-1, 1) for k in range(7)]
+_ts = extrude2d([(-1.6,0),(1.6,0),(1.4,-74),(0,-80),(-1.4,-74)], -0.25, 0.25, plane="xz") | mat("paper_yellow", color=(1.0,0.78,0.22), roughness=0.7, emissive=(1.0,0.58,0.10), emissive_strength=0.3)
+inst(_ts, at=_st, rot=[(5*rand(i,5) - 2.5, 6*rand(i,6) - 3, 60*rand(i,7) - 30) for i in range(14)], name="tassel")
+# the bamboo stick under the lowest point; the two long tails are tied to it (sculta/paper_tail.sculta)
+bamboo = cyl(2.6, 190, segs=20, axis=x) | add([torus(2.9, 0.7, segs=20, rings=8) | rot(0,90,0) | move(q,0,0) for q in (-92, -52, 4, 58, 92)]) | move(0,0,-181) | mat("bamboo", color=(0.55,0.38,0.14), roughness=0.55)
+tie = tube([(-2,0,-176),(0,0,-183),(2,0,-176)], r=0.7) | mat("cord", color=(0.10,0.07,0.05), roughness=0.9)
+cord = tube([(0,0,170),(0,0,414)], r=1.4) | mat("cord", color=(0.10,0.07,0.05), roughness=0.9)
+# the eave it hangs under: a beam from the wall, rafters, and a row of round clay tiles
+beam = box(34, 420, 34) | bevel(sharp, 4, segs=2) | move(0,-145,430) | add(box(540, 28, 28) | move(0,40,430)) | mat("window_wood", color=(0.24,0.12,0.06), roughness=0.5)
+_tile = extrude2d(circle2d(22, segs=24) | cut2d(circle2d(17, segs=24)) | cut2d([(-30,0),(-30,-30),(30,-30),(30,0)]), 0, 430, plane="xz") | mat("clay_tile", color=(0.36,0.12,0.06), roughness=0.85)
+inst(_tile, at=[(-264 + 44*i, -310, 462) for i in range(13)], rot=[(-7,0,0) for i in range(13)], name="eave_tile")
+_drop = extrude2d([(-20,0),(20,0),(16,-14),(0,-26),(-16,-14)], -1, 1, plane="xz") | mat("paper_orange", color=(0.98,0.42,0.06), roughness=0.7)
+inst(_drop, at=[(-260 + 40*i, 56, 418) for i in range(14)], name="toran_flag")

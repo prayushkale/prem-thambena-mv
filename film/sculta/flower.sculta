@@ -1,0 +1,26 @@
+units("mm")
+# one fresh tagar (crape jasmine) flower on the doll, about 16 mm wide: three whorls of soft petals with thickness, their tips twisted like a pinwheel,
+# a yellow throat, a short green stem with calyx and one leaf, and drops of dew. The bloom looks up (+z), its middle sits 0 above the throat
+_o = fillet2d([(0.0,-0.55,0.2),(1.8,-1.25,1.5),(4.6,-2.75,2.2),(7.4,-2.6,1.4),(8.35,-0.7,0.9),(7.7,0.15,0.3),(8.15,1.1,0.8),(6.9,2.55,1.4),(4.2,2.3,2.0),(1.7,1.1,1.5),(0.0,0.55,0.2)], segs=5)
+_i = fillet2d([(0.0,-0.5,0.2),(1.6,-0.95,1.0),(3.8,-2.05,1.6),(5.8,-1.7,1.1),(6.25,0.0,1.0),(5.4,1.7,1.1),(3.2,1.75,1.5),(1.2,0.85,0.8),(0.0,0.5,0.2)], segs=5)
+_outer = extrude2d(_o, 0, 0.34) | deform("bend", axis=x, angle=24, subdivs=2) | deform("twist", axis=x, angle=16) | smooth(60) | mat("petal", color=(0.95,0.94,0.88), roughness=0.55, double_sided=true)
+_mid = extrude2d(_o, 0, 0.32) | scale(0.84,0.86,1) | deform("bend", axis=x, angle=30, subdivs=2) | deform("twist", axis=x, angle=20) | smooth(60) | mat("petal", color=(0.95,0.94,0.88), roughness=0.55, double_sided=true)
+_inner = extrude2d(_i, 0, 0.28) | scale(0.82,0.9,1) | deform("bend", axis=x, angle=38, subdivs=2) | deform("twist", axis=x, angle=24) | smooth(60) | mat("petal_heart", color=(0.96,0.93,0.80), roughness=0.55, double_sided=true)
+def spots(n, r, z, a) = [(r*cos(2*pi*i/n + a), r*sin(2*pi*i/n + a), z + 0.12*(i % 2)) for i in range(n)]
+def turns(n, el, a, k) = [(9*rand(i,k) - 4.5, -el - 9*rand(i,k+1) + 4, deg(2*pi*i/n + a) + 8*rand(i,k+2) - 4) for i in range(n)]
+inst(_outer, at=spots(6, 0.5, -0.15, 0.0), rot=turns(6, 8, 0.0, 3), name="whorl_a")
+inst(_mid, at=spots(6, 0.5, 0.35, 0.52), rot=turns(6, 27, 0.52, 7), name="whorl_b")
+inst(_inner, at=spots(5, 0.35, 0.75, 0.2), rot=turns(5, 52, 0.2, 11), name="whorl_c")
+throat = sphere(1.15, segs=24, rings=12) | scale(1,1,0.8) | move(0,0,0.7) | mat("throat", color=(0.93,0.66,0.10), roughness=0.6)
+_fil = tube([(0,0,0.8),(0.55,0,2.5),(0.95,0,3.25)], r=0.14) | mat("filament", color=(0.93,0.88,0.55), roughness=0.6)
+_pollen = sphere(0.33, segs=10, rings=6) | scale(1,0.7,1.2) | move(0.95,0,3.35) | mat("pollen", color=(0.96,0.62,0.04), roughness=0.7)
+inst(_fil, at=[(0,0,0) for i in range(5)], rot=[(0,0,72*i+20) for i in range(5)], name="filaments")
+inst(_pollen, at=[(0,0,0) for i in range(5)], rot=[(0,0,72*i+20) for i in range(5)], name="pollens")
+neck = revolve([(0,-4.2),(0.75,-4.2),(0.85,-2.2),(1.5,-0.4),(1.7,0.4),(0,0.4)], segs=32) | mat("calyx", color=(0.34,0.50,0.14), roughness=0.55)
+_sepal = cone(0.55, 0.05, 2.6, segs=10) | scale(1,0.55,1) | rot(0,38,0) | move(0.7,0,-2.1) | mat("sepal", color=(0.16,0.34,0.07), roughness=0.55)
+inst(_sepal, at=[(0,0,0) for i in range(5)], rot=[(0,0,72*i) for i in range(5)], name="sepals")
+stem = tube(bezier([(0,0,-3.8),(0.1,0,-6),(1.1,0.2,-7.8),(2.6,0.4,-9)], segs=24), r=0.55) | mat("stem", color=(0.18,0.36,0.08), roughness=0.5)
+_leaf = extrude2d([(0,-0.2),(1.6,-1.5),(3.6,-1.6),(5.6,-0.7),(7,0),(5.6,0.8),(3.6,1.6),(1.6,1.4),(0,0.2)], -0.14, 0.14) | deform("bend", axis=x, angle=-26, subdivs=2)
+leaf = _leaf | rot(8,-8,158) | move(0.3,0.1,-5.4) | mat("leaf", color=(0.07,0.22,0.04), roughness=0.35, double_sided=true)
+_dew = sphere(0.42, segs=16, rings=10) | scale(1,1,0.8) | mat("dew", color=(0.95,0.98,1.0), roughness=0.02, transmission=1.0, ior=1.33)
+inst(_dew, at=[(5.6,0.6,1.35),(-4.4,3.4,1.25),(-2.2,-5.4,1.2),(2.4,-2.9,2.35),(-3.6,-0.9,2.3)], name="dew")

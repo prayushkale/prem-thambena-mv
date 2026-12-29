@@ -1,0 +1,4 @@
+units("mm")
+# a thread of smoke over a wick that has just gone out: straight at first, then it curls and thins; its foot at the origin
+_rise = bezier([(0,0,0),(0.5,0,12),(-1.2,0.6,22),(1.5,-0.8,31),(4.5,0.5,38),(1.0,2.0,45),(-4.0,0.5,52),(-1.0,-2.0,60),(5.0,-0.5,68),(3.0,1.5,78)], segs=90)
+thread = tube(_rise, r=0.55) | mat("smoke", color=(0.75,0.78,0.85), roughness=1.0)

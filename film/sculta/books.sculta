@@ -1,0 +1,38 @@
+units("mm")
+# five old cloth-bound books beside the record player, a warm 1960s stack without a word on them. Their top is 89 mm, the height of the deck:
+# in the push the dancers' rear feet stand on it. 82 wide (x), 220 long (y), standing on the table (z = 0)
+def cloth(s, name, c) = s | mat(name, color=c, roughness=0.75)
+def gilt(s) = s | mat("gold_leaf", color=(0.90,0.66,0.24), metallic=1.0, roughness=0.34)
+def pages(s) = s | mat("paper_cream", color=(0.78,0.66,0.44), roughness=0.8)
+def board(x, y, z, sx, sy) = box(sx, sy, 2.2) | bevel(sharp, 0.6, segs=2) | move(x, y, z)
+# the pages: a block with fine lines where the leaves lie, set back from the boards on three sides
+def block(x, y, z0, h, sx, sy) = box(sx - 5, sy - 5, h - 4.0) | cut(box(sx + 2, sy - 6.4, 0.35), at=[(sx - 5.3, 0, -h/2 + 3.6 + 1.5*i) for i in range(floor((h - 6)/1.5))]) | cut(box(sx - 5.6, sy + 2, 0.35), at=[(0, 0, -h/2 + 3.6 + 1.5*i) for i in range(floor((h - 6)/1.5))]) | move(x + 0.8, y, z0 + h/2) | pages()
+def spine(x, y, z0, h, sx, sy) = cyl(h/2, sy, segs=40, axis="y") | scale(0.34, 1, 1) | move(x - sx/2 + 1.6, y, z0 + h/2)
+def bands(x, y, z0, h, sx, sy) = [cyl(h/2 + 0.45, 2.0, segs=40, axis="y") | scale(0.34, 1, 1) | move(x - sx/2 + 1.6, y + v*sy, z0 + h/2) for v in [-0.42,-0.36,0.36,0.42]] | union() | gilt()
+# corner pieces of worn leather on the boards' outer corners
+def corners(x, y, z0, h, sx, sy) = [extrude2d([(0,0),(-11,0),(0,-11*v)], 0, 2.5) | move(x + sx/2 + 0.12, y + v*(sy/2 + 0.12), z) for v in [-1,1] for z in [z0 - 0.02, z0 + h - 2.48]] | union() | mat("leather_dark", color=(0.16,0.07,0.03), roughness=0.5)
+# z0 and h: 0..20, 20..37, 37..58, 58..72, 72..89
+low_b = [board(1.0, -1, 1.1, 82, 218), board(1.0, -1, 18.9, 82, 218)] | union() | add(spine(1.0, -1, 0, 20, 82, 218)) | cloth("book_blue", (0.04,0.09,0.20))
+low_p = block(1.0, -1, 0, 20, 82, 218)
+low_g = bands(1.0, -1, 0, 20, 82, 218)
+two_b = [board(-1.5, 3, 21.1, 78, 208), board(-1.5, 3, 35.9, 78, 208)] | union() | add(spine(-1.5, 3, 20, 17, 78, 208)) | cloth("book_ochre", (0.55,0.33,0.07))
+two_p = block(-1.5, 3, 20, 17, 78, 208)
+two_c = corners(-1.5, 3, 20, 17, 78, 208)
+mid_b = [board(0.8, -4, 38.1, 81, 214), board(0.8, -4, 56.9, 81, 214)] | union() | add(spine(0.8, -4, 37, 21, 81, 214)) | cloth("book_maroon", (0.28,0.035,0.045))
+mid_p = block(0.8, -4, 37, 21, 81, 214)
+mid_g = bands(0.8, -4, 37, 21, 81, 214)
+mid_c = corners(0.8, -4, 37, 21, 81, 214)
+four_b = [board(-0.8, 2, 59.1, 79, 210), board(-0.8, 2, 70.9, 79, 210)] | union() | add(spine(-0.8, 2, 58, 14, 79, 210)) | cloth("book_green", (0.04,0.17,0.12))
+four_p = block(-0.8, 2, 58, 14, 79, 210)
+four_g = bands(-0.8, 2, 58, 14, 79, 210)
+top_b = [board(0, 0, 73.1, 82, 220), board(0, 0, 87.7, 82, 220)] | union() | add(spine(0, 0, 72, 17, 82, 220)) | cloth("book_maroon", (0.33,0.06,0.04))
+top_p = block(0, 0, 72, 17, 82, 220)
+top_g = bands(0, 0, 72, 16.4, 82, 220)
+# the top board: a gilt double frame and a mango in the middle, pressed flat, all ending at 89
+_frame = extrude2d(rect2d(68, 204, r=3) | cut2d(rect2d(65.6, 201.6, r=2)), 88.5, 89.0) | move(1.5,0,0)
+_line = extrude2d(rect2d(61, 197, r=2) | cut2d(rect2d(60.2, 196.2, r=1.6)), 88.5, 89.0) | move(1.5,0,0)
+_mango = extrude2d([(0,-13),(7,-10),(9,-2),(7,6),(1,11),(5,15),(-3,13),(-8,4),(-9,-4),(-6,-11)], 88.5, 89.0) | move(1.5,0,0)
+top_gilt = [_frame, _line, _mango] | union() | gilt()
+top_c = corners(0, 0, 72, 17, 82, 220)
+# a silk marker hangs out of the green one, at the front
+ribbon = tube(bezier([(8,-103,65),(9,-111,65),(10,-113,56),(9,-112,44)], segs=16), r=1.3) | mat("silk_rani", color=(0.70,0.04,0.20), roughness=0.4)

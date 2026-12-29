@@ -1,0 +1,8 @@
+units("m")
+# a burst of light, one metre wide in every direction; room.py lets it open, sink and go out
+_n = 130
+def way(i) = (sqrt(1 - pow(1 - 2*(i + 0.5)/_n, 2))*cos(2.39996*i), sqrt(1 - pow(1 - 2*(i + 0.5)/_n, 2))*sin(2.39996*i), 1 - 2*(i + 0.5)/_n)
+def far(i) = 0.80 + 0.20*rand(i, 5)
+def spot(i, q) = (way(i)[0]*q, way(i)[1]*q, way(i)[2]*q - 0.10*q*q)
+_s = icosphere(1, subdiv=1) | mat("spark_green", color=(0.16,1.0,0.42), roughness=0.5, emissive=(0.16,1.0,0.42), emissive_strength=20)
+inst(_s, at=[spot(i, far(i)*(1 - 0.052*k)) for i in range(_n) for k in range(9)], scale=[0.013*(1 - 0.085*k) for i in range(_n) for k in range(9)], name="spark")

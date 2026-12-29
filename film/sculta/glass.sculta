@@ -1,0 +1,14 @@
+units("mm")
+# his water glass for n04: the plain Indian tumbler of pressed glass, 112 mm high. Twelve flat facets round the lower half, a thick base with a pressed
+# star, two fine rings under the lip, a rounded rim, water to two thirds with its meniscus, and drops on the outside where the cold water stands
+_wall = revolve([(0,0),(27.5,0),(29,0.8),(30,2.6),(36.6,108),(37.1,110.4),(36.2,112.2),(34.9,112),(34.1,110),(28.2,11),(26.6,9),(0,8.6)], segs=96) | mat("tumbler_glass", color=(0.93,0.98,0.97), roughness=0.02, transmission=1.0, ior=1.5)
+_facet = box(14, 40, 66) | rot(0,3.6,0) | move(37.3,0,27)
+_facets = [_facet | rot(0,0,30*k) for k in range(12)] | union()
+body = _wall | cut(_facets)
+rings = [torus(34.9, 0.45, segs=96, rings=10) | move(0,0,88), torus(35.25, 0.45, segs=96, rings=10) | move(0,0,93)] | union() | mat("tumbler_glass", color=(0.93,0.98,0.97), roughness=0.02, transmission=1.0, ior=1.5)
+_ray = cone(1.5, 0.05, 22, segs=6) | rot(0,90,0) | scale(1,1,0.35) | move(11,0,0.1)
+star = [_ray | rot(0,0,45*k) for k in range(8)] | union() | mat("tumbler_glass", color=(0.93,0.98,0.97), roughness=0.08, transmission=1.0, ior=1.5)
+water = revolve([(0,9.0),(26.4,9.2),(27.8,11.4),(31.9,74.6),(31.7,75.2),(30.6,74.4),(27,74.0),(0,74.0)], segs=96) | mat("water", color=(0.90,0.97,0.98), roughness=0.0, transmission=1.0, ior=1.33)
+_drop = sphere(1.0, segs=14, rings=8) | scale(0.55,1,1.25) | mat("condense", color=(0.95,0.98,1.0), roughness=0.03, transmission=1.0, ior=1.33)
+_z = [63 + 24*rand(i,2) for i in range(34)]
+inst(_drop, at=[((30.0 + 0.0626*(_z[i]-2.6) + 0.2)*cos(2.39996*i), (30.0 + 0.0626*(_z[i]-2.6) + 0.2)*sin(2.39996*i), _z[i]) for i in range(34)], rot=[(0,3.6,deg(2.39996*i)) for i in range(34)], name="condense")

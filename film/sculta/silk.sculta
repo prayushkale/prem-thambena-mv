@@ -1,0 +1,48 @@
+units("mm")
+# showcase lining: an old Paithani saree, hung in soft folds. Peacock silk, small mangoes woven from gold thread, a broad gold border. x 0..1000, z 0..1080
+_w = [5.4*sin(0.131*i + 0.9*sin(0.0306*i)) + 1.5*sin(0.340*i + 1.0) for i in range(502)]      # how far the folds stand out, every 2 mm
+_lean = [57.2958*atan2(_w[max(i,1) + 1] - _w[max(i,1) - 1], 4) for i in range(501)]
+def ribbon(z0, z1, off, t) = extrude2d([(24 + 4*i, -16.5 + _w[12 + 2*i] - off - t) for i in range(239)] + [(24 + 4*(238 - i), -16.5 + _w[12 + 2*(238 - i)] - off) for i in range(239)], z0, z1)
+cloth = ribbon(22, 1058, 0, 1.2) | mat("silk_peacock", color=(0.0,0.215,0.250), roughness=0.46)
+# one mango: a gold rim, gold threads across, a heart of pink silk, a short stem with two leaves
+_m = fillet2d([(0,-9,5),(8,-6,6),(8.6,3,6),(3,10,4),(-3,14.6,2),(-6.4,12.4,1),(-2.6,9,2),(-7.4,2,6),(-7,-6,6)], segs=5)
+_heart = fillet2d([(0,-5,2.6),(4,-3,3),(3.6,1.6,2.6),(-1.2,3.4,2),(-3.8,0,3),(-3,-3.8,2.6)], segs=4)
+_in = offset2d(_m, -0.5) | cut2d(offset2d(_heart, 0.8))
+_threads = [extrude2d(intersect2d(_in, rect2d(24, 0.62, at=(0,-7.9 + 0.98*k))), 0, 0.75) for k in range(22)] | union()
+_rim = extrude2d(_m | cut2d(offset2d(_m, -1.15)), 0, 1.15)
+_leaf = extrude2d(fillet2d([(0,-10,0.4),(3.4,-12.6,1.6),(7.4,-12.2,0.4),(4,-10.2,1.6)], segs=4), 0, 0.8)
+_stem = extrude2d(rect2d(1.0, 6.5, at=(0,-12)), 0, 0.8)
+_gold = _rim | add(_threads) | add(_leaf) | add(_leaf | mirror(x)) | add(_stem) | rot(90,0,0) | mat("zari", color=(0.93,0.64,0.20), metallic=1.0, roughness=0.34)
+_pink = extrude2d(_heart, 0, 0.85) | rot(90,0,0) | mat("silk_rani", color=(0.46,0.015,0.13), roughness=0.4)
+_spots = [(32 + 24*i + 12*(j%2), 118 + 45*j) for j in range(19) for i in range(19)]      # x counts in steps of 2 mm
+inst(_gold, at=[(2*p[0], -17.6 + _w[p[0]], p[1]) for p in _spots], rot=[(0,0,_lean[p[0]]) for p in _spots], name="mango")
+inst(_pink, at=[(2*p[0], -17.6 + _w[p[0]], p[1]) for p in _spots], rot=[(0,0,_lean[p[0]]) for p in _spots], name="mango_heart")
+# the border: a pink ground, gold threads lying side by side, coconut points along the edge
+ground = [ribbon(24, 88, 1.2, 0.5), ribbon(992, 1056, 1.2, 0.5)] | union() | mat("silk_rani", color=(0.46,0.015,0.13), roughness=0.4)
+def cord(z, h) = ribbon(z, z + h, 1.6, 0.8)
+_rows = [27, 29.2, 31.4, 33.6, 35.8, 58, 60.2, 62.4, 64.6, 66.8]
+threads = [cord(z, 1.5) for z in _rows] + [cord(1080 - z - 1.5, 1.5) for z in _rows] | union() | mat("zari", color=(0.93,0.64,0.20), metallic=1.0, roughness=0.34)
+_flower = [extrude2d(ellipse2d(2.3, 4.4, at=(0,4.6)), 0, 0.9) | rot(0,0,60*k) for k in range(6)] | union() | add(cyl(2.0, 2.4, segs=20)) | rot(90,0,0) | mat("zari", color=(0.93,0.64,0.20), metallic=1.0, roughness=0.34)
+_fx = [18 + 11*i for i in range(43)]
+inst(_flower, at=[(2*x, -18.4 + _w[x], 48.2) for x in _fx] + [(2*x, -18.4 + _w[x], 1031.8) for x in _fx], rot=[(0,0,_lean[x]) for x in _fx] + [(0,0,_lean[x]) for x in _fx], name="border_flower")
+_point = [extrude2d(intersect2d([(-10.4,0),(10.4,0),(0,19)], rect2d(24, 0.95, at=(0,0.7 + 1.5*k))), 0, 0.85) for k in range(13)] | union() | rot(90,0,0) | mat("zari", color=(0.93,0.64,0.20), metallic=1.0, roughness=0.34)
+inst(_point, at=[(2*x, -18.1 + _w[x], 69.2) for x in _fx], rot=[(0,0,_lean[x]) for x in _fx], name="coconut_low")
+inst(_point | mirror(z), at=[(2*x, -18.1 + _w[x], 1010.8) for x in _fx], rot=[(0,0,_lean[x]) for x in _fx], name="coconut_top")
+# more things a family keeps: a pocket radio, a brass bell, a framed photo of nobody yet, a wooden bullock
+_rb = box(150, 40, 92) | bevel(vertical, 12, segs=5) | bevel(top_rim, 5, segs=3)
+radio = _rb | cut(cyl(30, 6, segs=64, axis=y) | move(-36,-20,2)) | move(215,-110,415) | mat("radio_red", color=(0.52,0.03,0.03), roughness=0.22)
+_hole = cyl(1.5, 2, segs=12, axis=y) | mat("iron", color=(0.05,0.05,0.055), metallic=0.8, roughness=0.4)
+radio_cloth = cyl(29.6, 1, segs=64, axis=y) | move(179,-127.4,417) | mat("spun_aluminium", color=(0.86,0.86,0.86), metallic=1.0, roughness=0.3)
+inst(_hole, at=[(179 + 2.2*sqrt(i+0.5)*cos(2.39996*i), -127.9, 417 + 2.2*sqrt(i+0.5)*sin(2.39996*i)) for i in range(150)], name="hole")
+dial = box(56, 1.6, 24) | move(252,-130.4,436) | mat("ivory", color=(0.92,0.88,0.78), roughness=0.3)
+_mk = box(0.7, 0.8, 7) | mat("iron", color=(0.05,0.05,0.055), metallic=0.8, roughness=0.4)
+inst(_mk, at=[(229 + 3.8*i, -131.3, 440) for i in range(13)], name="mark")
+dial_hand = box(1.1, 1, 22) | move(259,-131.8,436) | mat("lacquer_red", color=(0.70,0.04,0.04), roughness=0.12)
+_kn = cyl(9, 8, segs=48, axis=y) | bevel(outer_rim, 1.2, segs=2) | mat("chrome", color=(0.9,0.9,0.9), metallic=1.0, roughness=0.12)
+inst(_kn, at=[(236,-133,402),(266,-133,402)], name="radio_knob")
+aerial = tube([(282,-104,458),(330,-96,560)], r=1.5) | mat("chrome", color=(0.9,0.9,0.9), metallic=1.0, roughness=0.12)
+carry = tube(bezier([(146,-110,456),(150,-110,498),(280,-110,498),(284,-110,456)], segs=32), r=3) | mat("chrome", color=(0.9,0.9,0.9), metallic=1.0, roughness=0.12)
+bell = revolve([(24,0),(27,0),(26,4),(19,16),(16,34),(10,44),(4,47),(4,52),(7,56),(5,61),(5,78),(8,82),(6,88),(0,90),(0,42),(8,38),(13,30),(16,14),(22,3)], segs=96) | move(905,-120,369) | mat("brass_old", color=(0.62,0.42,0.16), metallic=1.0, roughness=0.3)
+_fr = extrude2d(rect2d(130, 160, r=4) | cut2d(rect2d(98, 128, r=2)), 0, 12) | bevel(top_rim, 2.4, segs=3) | rot(82,0,0)
+photo_frame = _fr | move(830,-60,800) | mat("brass", color=(0.80,0.58,0.24), metallic=1.0, roughness=0.2)
+photo = box(100, 1, 130) | rot(-8,0,0) | move(830,-56,800) | mat("sepia", color=(0.55,0.42,0.28), roughness=0.4)

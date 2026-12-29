@@ -1,0 +1,14 @@
+units("m")
+# loose colour on the doorstep. ground_J_I: nine fine square skins, a corner every 1.5 mm, that together cover the clear floor (x -.36..36, y -.50..22 as in rangoli.py);
+# room.py only moves their corners up and down and paints them. grain: one grain, radius 1, which room.py copies and puts where grains.py says
+_skin = sheet([[(0.0015*i, 0.0015*j, 0) for i in range(161)] for j in range(161)], t=0.0002) | mat("powder_ground", color=(0.88,0.85,0.80), roughness=1.0)
+ground_00 = _skin | move(-0.36, -0.50, 0)
+ground_01 = _skin | move(-0.12, -0.50, 0)
+ground_02 = _skin | move(0.12, -0.50, 0)
+ground_10 = _skin | move(-0.36, -0.26, 0)
+ground_11 = _skin | move(-0.12, -0.26, 0)
+ground_12 = _skin | move(0.12, -0.26, 0)
+ground_20 = _skin | move(-0.36, -0.02, 0)
+ground_21 = _skin | move(-0.12, -0.02, 0)
+ground_22 = _skin | move(0.12, -0.02, 0)
+grain = revolve([(0,-0.8),(1,0),(0,0.8)], segs=4) | mat("powder_grain", color=(0.88,0.85,0.80), roughness=1.0)

@@ -1,0 +1,89 @@
+units("mm")
+cx = -48
+def ring(n, r, z, a0=0) = [(cx + r*cos(2*pi*i/n + a0), r*sin(2*pi*i/n + a0), z) for i in range(n)]
+
+# ---- wooden body, brass line, enamel deck ----
+_plan = rect2d(430, 340, r=26, segs=12)
+body = extrude2d(_plan, 14, 84) | bevel(top_rim, 2.5, segs=3) | mat("walnut", color=(0.33,0.17,0.09), roughness=0.36)
+plinth = extrude2d(rect2d(418, 328, r=22, segs=12), 8, 15) | mat("black_felt", color=(0.03,0.03,0.03), roughness=0.9)
+_foot = cyl(15, 9, segs=48, z0=0) | bevel(bottom_rim, 2, segs=2) | mat("rubber", color=(0.03,0.03,0.03), roughness=0.85)
+inst(_foot, at=[(-175,-130,0),(175,-130,0),(-175,130,0),(175,130,0)], name="foot")
+brass_line = extrude2d(rect2d(431.6, 341.6, r=26.8, segs=12) | cut2d(rect2d(426, 336, r=24, segs=12)), 70, 73) | mat("brass", color=(0.80,0.58,0.24), metallic=1.0, roughness=0.24)
+brass_line_low = extrude2d(rect2d(431.6, 341.6, r=26.8, segs=12) | cut2d(rect2d(426, 336, r=24, segs=12)), 22, 24) | mat("brass", color=(0.80,0.58,0.24), metallic=1.0, roughness=0.24)
+deck = extrude2d(rect2d(412, 322, r=18, segs=12), 83, 88) | bevel(top_rim, 1.6, segs=4) | cut(cyl(158, 8, segs=128), at=(cx,0,90)) | mat("cream_enamel", color=(0.88,0.80,0.63), roughness=0.26)
+
+# ---- platter, rim dots, mat ----
+platter = revolve([(0,86.4),(149,86.4),(152.5,88),(153.5,90),(153.5,98),(152,100),(148,100.6),(0,100.6)], segs=128) | move(cx,0,0) | mat("cast_aluminium", color=(0.80,0.80,0.80), metallic=1.0, roughness=0.30)
+_dot = sphere(1.15, segs=10, rings=6) | mat("chrome", color=(0.9,0.9,0.9), metallic=1.0, roughness=0.12)
+inst(_dot, at=ring(150, 153.4, 91.4), name="dot_a")
+inst(_dot, at=ring(150, 153.4, 94.2, 0.0209), name="dot_b")
+inst(_dot, at=ring(150, 153.4, 97.0), name="dot_c")
+slip = revolve([(0,100.6),(147,100.6),(147.6,101.6),(147,102.8),(0,102.8)], segs=128) | move(cx,0,0) | mat("rubber", color=(0.03,0.03,0.03), roughness=0.85)
+
+# ---- the record: 118 ridges with two bright bands between songs ----
+_groove = [(145.6 - 0.35*i, 104.9 + 0.24*(i % 2)*(0 if abs(i-78) < 6 else 1)*(0 if abs(i-160) < 6 else 1)) for i in range(236)]
+record = revolve([(0,102.8),(149,102.8),(150.4,103.4),(150.4,104.6),(149.4,105.3),(147.2,105.3),(146.4,104.9)] + _groove + [(62,104.9),(52.4,104.9),(51.8,105.3),(0,105.3)], segs=128) | move(cx,0,0) | mat("vinyl", color=(0.012,0.012,0.014), roughness=0.17)
+label = cyl(50, 0.5, segs=128, z0=105.3) | move(cx,0,0) | mat("label", color=(0.80,0.16,0.10), roughness=0.55)
+spindle = revolve([(0,100),(3.6,100),(3.6,113),(2.9,115.6),(1.6,117.2),(0,117.8)], segs=48) | move(cx,0,0) | mat("chrome", color=(0.9,0.9,0.9), metallic=1.0, roughness=0.10)
+
+# ---- needle arm ----
+px = 158
+py = 98
+arm_base = revolve([(0,87.8),(36,87.8),(36,90.5),(34.5,92),(30,92.4),(30,96),(28.6,97.4),(0,97.4)], segs=96) | move(px,py,0) | mat("chrome", color=(0.9,0.9,0.9), metallic=1.0, roughness=0.12)
+arm_dial = revolve([(0,97.2),(25,97.2),(25,101.4),(24,102.4),(0,102.4)], segs=96) | move(px,py,0) | mat("black_enamel", color=(0.02,0.02,0.02), roughness=0.3)
+_tick = box(3.6, 0.7, 0.5) | mat("ivory", color=(0.92,0.88,0.78), roughness=0.5)
+inst(_tick, at=[(px + 21.6*cos(2*pi*i/36), py + 21.6*sin(2*pi*i/36), 102.6) for i in range(36)], rot=[(0,0,10*i) for i in range(36)], name="tick")
+arm_post = revolve([(0,102),(13,102),(13,104),(9.5,106),(9.5,114),(13,116),(13,118),(0,118)], segs=64) | move(px,py,0) | mat("brass", color=(0.80,0.58,0.24), metallic=1.0, roughness=0.20)
+_yoke = box(32, 15, 20) | bevel(vertical, 3, segs=4) | cut(box(19, 20, 17), at=(0,0,3))
+arm_yoke = _yoke | rot(0,0,-9) | move(px,py,127) | mat("chrome", color=(0.9,0.9,0.9), metallic=1.0, roughness=0.12)
+_pin = cyl(3.4, 40, segs=32, axis=x) | cut(box(3, 1, 8), at=[(-20,0,0),(20,0,0)])
+arm_pins = _pin | rot(0,0,-9) | move(px,py,127) | mat("brass", color=(0.80,0.58,0.24), metallic=1.0, roughness=0.20)
+arm_hub = cyl(8, 26, segs=48, axis=y) | bevel(outer_rim, 1.2, segs=3) | rot(0,0,-9) | move(px,py,127) | mat("black_enamel", color=(0.02,0.02,0.02), roughness=0.3)
+_path = bezier([(px-1,py-8,127),(px-14,py-62,126),(px+26,py-104,124),(px-54,py-134,121),(62,-61,117.5)], segs=64)
+arm_tube = tube(_path, r=4.3) | mat("chrome", color=(0.9,0.9,0.9), metallic=1.0, roughness=0.08)
+arm_tail = tube([(px+1,py+8,127),(px+10,py+66,128)], r=5) | mat("chrome", color=(0.9,0.9,0.9), metallic=1.0, roughness=0.10)
+_w = revolve([(0,-13),(14.4,-13),(16,-11.6),(16,11.6),(14.4,13),(0,13)], segs=96) | cut(box(1.2, 2.4, 18), at=[(16.1*cos(2*pi*i/40), 16.1*sin(2*pi*i/40), 2) for i in range(40)])
+weight = _w | rot(0,90,81.2) | move(px+7,py+44,127.6) | mat("black_enamel", color=(0.02,0.02,0.02), roughness=0.32)
+_wr = revolve([(0,-1.6),(16.6,-1.6),(16.6,1.6),(0,1.6)], segs=96)
+weight_ring = _wr | rot(0,90,81.2) | move(px+4.8,py+30,127.4) | mat("brass", color=(0.80,0.58,0.24), metallic=1.0, roughness=0.20)
+
+# ---- headshell, cartridge, needle: built along x, then turned into place ----
+ha = 214
+_shell = extrude2d(fillet2d([(0,-7,2),(14,-10,3),(50,-8.6,4),(50,8.6,4),(14,10,3),(0,7,2)], segs=6), 0, 2.4) | cut(extrude2d(slot2d(20,3.4), -2, 6), at=[(30,-4.6,0),(30,4.6,0)]) | cut(cyl(2.6, 10, segs=24), at=[(12,0,0)])
+headshell = _shell | rot(0,0,ha) | move(58,-63.6,115.6) | mat("chrome", color=(0.9,0.9,0.9), metallic=1.0, roughness=0.10)
+_collar = cyl(6, 12, segs=48, axis=x) | cut(box(9, 1.2, 1.6), at=[(0, 6*cos(2*pi*i/20), 6*sin(2*pi*i/20)) for i in range(20)])
+collar = _collar | rot(0,0,ha) | move(61,-61.6,117) | mat("black_enamel", color=(0.02,0.02,0.02), roughness=0.32)
+_cart = box(20, 15, 7.6) | bevel(vertical, 2, segs=3) | bevel(bottom_rim, 1.2, segs=2)
+cartridge = _cart | move(32,0,-3.9) | rot(0,0,ha) | move(58,-63.6,115.6) | mat("cartridge_red", color=(0.62,0.05,0.04), roughness=0.22)
+_needle = tube([(36,0,-6.4),(46,0,-9.4)], r=0.8)
+needle = _needle | rot(0,0,ha) | move(58,-63.6,115.6) | mat("chrome", color=(0.9,0.9,0.9), metallic=1.0, roughness=0.10)
+_tip = cone(0.35, 1.0, 1.8, segs=16) | move(45.6,0,-9.7)
+tip = _tip | rot(0,0,ha) | move(58,-63.6,115.6) | mat("diamond", color=(0.9,0.95,1.0), roughness=0.05)
+_lift = tube(bezier([(40,8,1.4),(44,16,1),(46,22,6),(47,25,11)], segs=20), r=1.3)
+lift = _lift | rot(0,0,ha) | move(58,-63.6,115.6) | mat("chrome", color=(0.9,0.9,0.9), metallic=1.0, roughness=0.10)
+_s = cyl(1.9, 1.6, segs=24) | cut(box(5, 0.6, 1.2), at=(0,0,0.7))
+shell_screws = _s | move(27,-4.6,3) | add(_s | move(27,4.6,3)) | rot(0,0,ha) | move(58,-63.6,115.6) | mat("brass", color=(0.80,0.58,0.24), metallic=1.0, roughness=0.2)
+arm_rest = revolve([(0,87.5),(9,87.5),(9,89.5),(4.4,91),(3.6,112),(0,112)], segs=48) | move(188,-38,0) | mat("chrome", color=(0.9,0.9,0.9), metallic=1.0, roughness=0.12)
+_clip = extrude2d(fillet2d([(-8,0,1),(8,0,1),(8,13,2),(5.4,13,1),(5.4,3.4,2),(-5.4,3.4,2),(-5.4,13,1),(-8,13,2)], segs=4), -3, 3, plane="xz")
+arm_clip = _clip | move(188,-38,111) | mat("black_enamel", color=(0.02,0.02,0.02), roughness=0.3)
+
+# ---- knobs, lever, lamp, screws ----
+_knob = revolve([(0,0),(18,0),(18,2),(15.4,3.2),(14.6,15),(13.2,16.6),(0,16.6)], segs=96) | cut(box(2.2, 1.2, 13), at=[(15.5*cos(2*pi*i/44), 15.5*sin(2*pi*i/44), 11) for i in range(44)])
+knob = _knob | move(178,-122,87.8) | mat("black_enamel", color=(0.02,0.02,0.02), roughness=0.3)
+knob_cap = revolve([(0,0),(11.6,0),(11.6,0.9),(10.8,1.4),(0,1.4)], segs=96) | move(178,-122,104.3) | mat("spun_aluminium", color=(0.86,0.86,0.86), metallic=1.0, roughness=0.22)
+knob_mark = box(1.6, 9, 0.6) | move(178,-115,105.8) | mat("cartridge_red", color=(0.62,0.05,0.04), roughness=0.3)
+_t2 = box(1.0, 4.4, 0.35) | mat("black_enamel", color=(0.02,0.02,0.02), roughness=0.4)
+inst(_t2, at=[(178 + 24*cos(pi*(0.1+0.8*i/8)), -122 + 24*sin(pi*(0.1+0.8*i/8)), 88.1) for i in range(9)], rot=[(0,0,deg(pi*(0.1+0.8*i/8))-90) for i in range(9)], name="knob_tick")
+lever_slot = extrude2d(slot2d(44, 9), 87.9, 88.7) | move(118,-146,0) | mat("black_enamel", color=(0.02,0.02,0.02), roughness=0.4)
+lever = revolve([(0,0),(4,0),(3.2,3),(3.0,12),(6.4,14.5),(7,18),(5.4,21),(0,22)], segs=48) | move(128,-146,88) | mat("ivory", color=(0.92,0.88,0.78), roughness=0.28)
+lamp_ring = torus(5.4, 1.2, segs=48, rings=12) | move(84,-150,88.6) | mat("brass", color=(0.80,0.58,0.24), metallic=1.0, roughness=0.18)
+lamp = sphere(4.9, segs=32, rings=16) | scale(1,1,0.7) | move(84,-150,88.6) | mat("pilot_lamp", color=(1.0,0.35,0.06), roughness=0.2, emissive=(1.0,0.32,0.05), emissive_strength=9)
+_screw = revolve([(0,0),(4.4,0),(4.2,1.0),(2.8,1.9),(0,2.2)], segs=32) | cut(box(10, 0.9, 1.6), at=(0,0,2)) | mat("chrome", color=(0.9,0.9,0.9), metallic=1.0, roughness=0.14)
+inst(_screw, at=[(-194,-149,87.9),(194,-149,87.9),(-194,149,87.9),(194,149,87.9),(-194,0,87.9)], rot=[(0,0,20),(0,0,75),(0,0,130),(0,0,40),(0,0,160)], name="screw")
+
+# ---- speaker front with cloth, bars and badge ----
+grille_well = extrude2d(rect2d(262, 34, r=8, segs=8), 0, 1.4) | rot(90,0,0) | move(38,-169.4,47) | mat("speaker_cloth", color=(0.55,0.42,0.24), roughness=0.95)
+grille_frame = extrude2d(rect2d(270, 42, r=11, segs=8) | cut2d(rect2d(260, 32, r=7, segs=8)), 0, 3.2) | rot(90,0,0) | move(38,-169.2,47) | mat("brass", color=(0.80,0.58,0.24), metallic=1.0, roughness=0.22)
+_bar = box(1.5, 2.2, 31) | mat("brass", color=(0.80,0.58,0.24), metallic=1.0, roughness=0.22)
+inst(_bar, at=[(-85 + 6.15*i, -171.4, 47) for i in range(41)], name="bar")
+badge = text3d("PREM", height=15, depth=1.8) | rot(90,0,0) | move(-146,-170.2,40) | mat("brass", color=(0.80,0.58,0.24), metallic=1.0, roughness=0.18)

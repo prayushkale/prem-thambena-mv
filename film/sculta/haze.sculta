@@ -1,0 +1,3 @@
+units("m")
+# the air a beam of the morning sun goes through: a cube of one metre; room.py stretches it along the beam and fills it with a very thin haze, fading at its sides
+air = box(1, 1, 1) | mat("haze", color=(1.0,0.9,0.75), roughness=1.0)

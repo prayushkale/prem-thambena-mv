@@ -1,0 +1,66 @@
+units("mm")
+# glass showcase on the wall: x 0..1000, back at y = 0, front at y = -260, z 0..1080
+def slab(x, y, z, sx, sy, sz) = box(sx, sy, sz) | bevel(outer_rim, 3, segs=2) | move(x, y, z)
+side_l = slab(12,-130,540,24,260,1080) | mat("walnut", color=(0.33,0.17,0.09), roughness=0.36)
+side_r = slab(988,-130,540,24,260,1080) | mat("walnut", color=(0.33,0.17,0.09), roughness=0.36)
+floor_ = slab(500,-130,12,952,256,24) | mat("walnut", color=(0.33,0.17,0.09), roughness=0.36)
+roof = slab(500,-130,1068,952,256,24) | mat("walnut", color=(0.33,0.17,0.09), roughness=0.36)
+back = box(960, 6, 1040) | move(500,-3,540) | mat("velvet_blue", color=(0.05,0.10,0.20), roughness=0.95)
+_crown = fillet2d([(0,0,0),(34,0,4),(34,10,4),(20,24,10),(14,40,6),(0,40,0)], segs=6)
+crown = extrude2d(_crown, -520, 520, plane="yz") | rot(0,0,180) | move(500,-262,1076) | mat("walnut", color=(0.33,0.17,0.09), roughness=0.36)
+_sh = box(950, 226, 7) | bevel(outer_rim, 1.4, segs=2)
+shelves = _sh | mat("shelf_glass", color=(0.80,0.95,0.90), roughness=0.02, transmission=1.0, ior=1.5)
+del("shelves")
+inst(_sh | mat("shelf_glass", color=(0.80,0.95,0.90), roughness=0.02, transmission=1.0, ior=1.5), at=[(500,-124,365),(500,-124,715)], name="shelf")
+_door = box(486, 1.6, 1030)          # thin: a thick pane's cut edge stood as a pale stick across her
+inst(_door | mat("door_glass", color=(1,1,1), roughness=0.0, transmission=1.0, ior=1.45), at=[(266,-238,540),(734,-250,540)], name="door")
+_pull = revolve([(17,0),(20,0),(21,2),(17,3.4),(13,1.4),(17,0)], segs=48) | mat("brass", color=(0.80,0.58,0.24), metallic=1.0, roughness=0.2)
+inst(_pull, at=[(66,-241,540),(934,-253,540)], rot=[(90,0,0),(90,0,0)], name="pull")
+_rail = box(952, 5, 14) | mat("brass", color=(0.80,0.58,0.24), metallic=1.0, roughness=0.25)
+inst(_rail, at=[(500,-232,31),(500,-244,31),(500,-256,31),(500,-232,1049),(500,-256,1049)], name="rail")
+# books
+_h = [168,182,156,190,174,160,186,150,178,166]
+_w = [22,30,18,34,26,20,28,16,32,24]
+book_a = [box(_w[i], 120, _h[i]) | bevel(vertical, 2, segs=2) | move(60 + 28.5*i, -110, 24.5 + _h[i]/2) for i in [0,3,6,9]] | union() | mat("book_maroon", color=(0.36,0.05,0.06), roughness=0.6)
+book_b = [box(_w[i]-4, 118, _h[i]) | bevel(vertical, 2, segs=2) | move(60 + 28.5*i, -110, 24.5 + _h[i]/2) for i in [1,4,7]] | union() | mat("book_blue", color=(0.05,0.12,0.26), roughness=0.6)
+book_c = [box(_w[i]-3, 119, _h[i]) | bevel(vertical, 2, segs=2) | move(60 + 28.5*i, -110, 24.5 + _h[i]/2) for i in [2,5,8]] | union() | mat("book_ochre", color=(0.62,0.40,0.10), roughness=0.6)
+# a painted wooden top and a stacking toy
+def band(a, b) = [(a[0], a[1]), (b[0], b[1])]
+top_red = revolve([(0,14),(8,14),(26,34),(34,52),(33,58),(0,58)], segs=96) | move(420,-120,25) | mat("lacquer_red", color=(0.70,0.04,0.04), roughness=0.12)
+top_yel = revolve([(0,58),(33,58),(30,66),(22,72),(0,72)], segs=96) | move(420,-120,25) | mat("lacquer_yellow", color=(0.92,0.62,0.05), roughness=0.12)
+top_grn = revolve([(0,72),(22,72),(12,78),(6,84),(5,104),(8,110),(5,116),(0,117)], segs=96) | move(420,-120,25) | mat("lacquer_green", color=(0.03,0.30,0.12), roughness=0.12)
+top_nail = cone(0.6, 3.4, 14, segs=20) | move(420,-120,32) | mat("iron", color=(0.05,0.05,0.055), metallic=0.8, roughness=0.4)
+_rc = [("lacquer_red",0),("lacquer_yellow",1),("lacquer_green",2),("lacquer_red",3),("lacquer_yellow",4)]
+ring_r = [torus(40-5*i, 11, segs=64, rings=20) | move(560,-120,36+20*i) for i in [0,3]] | union() | mat("lacquer_red", color=(0.70,0.04,0.04), roughness=0.12)
+ring_y = [torus(40-5*i, 11, segs=64, rings=20) | move(560,-120,36+20*i) for i in [1,4]] | union() | mat("lacquer_yellow", color=(0.92,0.62,0.05), roughness=0.12)
+ring_g = torus(30, 11, segs=64, rings=20) | move(560,-120,76) | mat("lacquer_green", color=(0.03,0.30,0.12), roughness=0.12)
+ring_top = sphere(15, segs=40, rings=24) | move(560,-120,142) | mat("lacquer_red", color=(0.70,0.04,0.04), roughness=0.12)
+# trophy
+cup = revolve([(0,0),(34,0),(34,14),(22,18),(8,26),(6,48),(10,56),(26,66),(38,88),(42,120),(43,124),(40,124),(35,92),(22,72),(0,68)], segs=96) | move(700,-120,25) | mat("silver_old", color=(0.78,0.76,0.72), metallic=1.0, roughness=0.22)
+_hd = arc_tube(center=(0,0,0), rx=20, rz=24, start=-80, end=80, r=2.8)
+handles = _hd | move(738,-120,122) | add(_hd | rot(0,0,180) | move(662,-120,122)) | mat("silver_old", color=(0.78,0.76,0.72), metallic=1.0, roughness=0.22)
+# tea set on the top shelf
+_cupb = revolve([(0,0),(14,0),(15,3),(26,16),(32,36),(33,40),(31,40),(24,17),(13,5),(0,4)], segs=96) | mat("bone_china", color=(0.93,0.90,0.84), roughness=0.08)
+_sauc = revolve([(0,0),(20,0),(24,2),(44,8),(46,10),(44,10.6),(24,5),(0,4)], segs=96) | mat("bone_china", color=(0.93,0.90,0.84), roughness=0.08)
+_gold = torus(32, 0.8, segs=96, rings=8) | mat("gold_foil", color=(0.95,0.72,0.25), metallic=1.0, roughness=0.2)
+_ch = arc_tube(center=(0,0,0), rx=13, rz=13, start=-90, end=90, r=2.4) | mat("bone_china", color=(0.93,0.90,0.84), roughness=0.08)
+_xs = [110, 230, 350, 470]
+inst(_sauc, at=[(x,-120,719) for x in _xs], name="saucer")
+inst(_cupb, at=[(x,-120,723) for x in _xs], name="cup_")
+inst(_gold, at=[(x,-120,763) for x in _xs], name="cup_rim")
+inst(_ch, at=[(x+29,-120,744) for x in _xs], name="cup_ear")
+pot = revolve([(0,0),(34,0),(38,4),(58,30),(62,54),(54,80),(34,94),(26,98),(0,98)], segs=96) | move(650,-120,719) | mat("bone_china", color=(0.93,0.90,0.84), roughness=0.08)
+pot_lid = revolve([(0,0),(27,0),(28,3),(16,12),(6,15),(5,19),(8,24),(6,29),(0,31)], segs=96) | move(650,-120,817) | mat("bone_china", color=(0.93,0.90,0.84), roughness=0.08)
+spout = sweep(circle2d(11, segs=24), bezier([(56,0,34),(84,0,40),(86,0,74),(106,0,92)], segs=24), scale_end=0.5) | move(650,-120,719) | mat("bone_china", color=(0.93,0.90,0.84), roughness=0.08)
+pot_ear = arc_tube(center=(0,0,0), rx=30, rz=27, start=90, end=270, r=4.4) | move(598,-120,774) | mat("bone_china", color=(0.93,0.90,0.84), roughness=0.08)
+# the empty stand where the two dolls belong
+stand = extrude2d(rect2d(230, 131, r=20), 0, 16) | bevel(top_rim, 3, segs=4) | move(480,-125.5,369) | mat("velvet_red", color=(0.42,0.02,0.05), roughness=0.95)
+stand_line = extrude2d(rect2d(234, 135, r=22) | cut2d(rect2d(228, 129, r=19)), 4, 9) | move(480,-125.5,369) | mat("brass", color=(0.80,0.58,0.24), metallic=1.0, roughness=0.2)
+# a velvet step in front of the stand, level with the shelf: she steps down onto it and stands up to the glass
+runner = extrude2d(rect2d(360, 62, r=9), 0, 2.6) | move(480,-203,366.2) | mat("velvet_red", color=(0.30,0.012,0.035), roughness=0.95)
+runner_line = extrude2d(rect2d(362, 64, r=10) | cut2d(rect2d(356, 58, r=8)), 0, 2.7) | move(480,-203,366.2) | mat("brass", color=(0.80,0.58,0.24), metallic=1.0, roughness=0.24)
+runner_stitch = extrude2d(rect2d(346, 48, r=6) | cut2d(rect2d(344.4, 46.4, r=5.4)), 0, 2.75) | move(480,-203,366.2) | mat("zari", color=(0.93,0.64,0.20), metallic=1.0, roughness=0.34)
+_bead = sphere(1.5, segs=12, rings=8) | mat("brass", color=(0.80,0.58,0.24), metallic=1.0, roughness=0.2)
+inst(_bead, at=[(306 + 8*i, -234.2, 368.2) for i in range(44)], name="runner_bead")
+globe_base = revolve([(0,0),(36,0),(38,4),(34,20),(0,20)], segs=96) | move(800,-120,369) | mat("walnut", color=(0.33,0.17,0.09), roughness=0.3)
+globe = sphere(36, segs=64, rings=40) | move(800,-120,419) | mat("clear_glass", color=(1,1,1), roughness=0.0, transmission=1.0, ior=1.33)

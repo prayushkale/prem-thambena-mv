@@ -1,0 +1,3 @@
+units("mm")
+# her breath on the big mirror: a flat round patch, 22 mm in radius. room.py fades its edge to nothing, breaks it into droplets and lets it come and go
+mist = cyl(22, 0.12, segs=128, z0=0) | mat("mist", color=(0.82,0.86,0.90), roughness=0.75)

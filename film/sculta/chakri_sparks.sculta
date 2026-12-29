@@ -1,0 +1,17 @@
+units("m")
+# what a burning chakri throws out: five jets of sparks that trail behind as it turns, in a flat ring 16 cm across, each spark a short streak along its flight.
+# room.py turns the ring, grows it with the flame and lights it
+_jets = 5
+_n = 56
+def q(k) = k/_n
+def r(j, k) = 0.022 + 0.058*q(k) + 0.004*(rand(j*97 + k, 3) - 0.5)
+def a(j, k) = 2*pi*j/_jets - 2.3*pow(q(k), 0.8) + 0.34*q(k)*(rand(j*97 + k, 7) - 0.5)
+def z(j, k) = 0.0042 + 0.012*q(k)*rand(j*97 + k, 11)
+_hot = icosphere(1, subdiv=1) | scale(1, 0.24, 0.24) | mat("spark_white", color=(1.0,0.72,0.35), roughness=0.5, emissive=(1.0,0.66,0.28), emissive_strength=11)
+_gold = icosphere(1, subdiv=1) | scale(1, 0.2, 0.2) | mat("spark_gold", color=(1.0,0.55,0.14), roughness=0.5, emissive=(1.0,0.42,0.06), emissive_strength=12)
+inst(_hot, at=[(r(j,k)*cos(a(j,k)), r(j,k)*sin(a(j,k)), z(j,k)) for j in range(_jets) for k in range(18)], rot=[(0,0,deg(a(j,k)) + 55) for j in range(_jets) for k in range(18)], scale=[0.0030*(1 - 0.5*q(k)) for j in range(_jets) for k in range(18)], name="hot")
+inst(_gold, at=[(r(j,k)*cos(a(j,k)), r(j,k)*sin(a(j,k)), z(j,k)) for j in range(_jets) for k in range(14, _n)], rot=[(0,0,deg(a(j,k)) + 40) for j in range(_jets) for k in range(14, _n)], scale=[0.0034*(1 - 0.6*q(k))*(0.5 + rand(j*97 + k, 13)) for j in range(_jets) for k in range(14, _n)], name="spark")
+# stray ones between the jets
+def sr(i) = 0.028 + 0.056*rand(i, 17)
+def sa(i) = 2*pi*rand(i, 19)
+inst(_gold, at=[(sr(i)*cos(sa(i)), sr(i)*sin(sa(i)), 0.002 + 0.02*rand(i, 23)) for i in range(150)], rot=[(0,0,deg(sa(i)) + 25) for i in range(150)], scale=[0.0008 + 0.0014*rand(i, 29) for i in range(150)], name="stray")

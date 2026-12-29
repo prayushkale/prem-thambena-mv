@@ -1,0 +1,22 @@
+units("mm")
+# the big wall mirror, taken down for the Diwali cleaning and laid flat: glass at z = 12, a carved wooden frame around it. x -350..350, y -225..225
+glass = box(700, 450, 6) | bevel(top_rim, 2.4, segs=2) | move(0,0,9) | mat("mirror", color=(0.93,0.94,0.94), metallic=1.0, roughness=0.0)
+_rim = extrude2d(rect2d(700, 450) | cut2d(rect2d(664, 414)), 0, 0.5) | move(0,0,11.9)
+bevelled = _rim | mat("mirror_edge", color=(0.80,0.86,0.86), metallic=1.0, roughness=0.02)
+_prof = fillet2d([(0,0,0),(58,0,3),(58,10,3),(50,19,4),(30,23,8),(12,17,3),(6,18,2),(0,14,1)], segs=6)
+def rail(n) = extrude2d(_prof, -n/2, n/2, plane="yz")
+_long = rail(812) | cut(box(200,200,100) | rot(0,0,45) | move(406 + 100*sqrt(2) - 0, 0, 10)) | cut(box(200,200,100) | rot(0,0,45) | move(-406 - 100*sqrt(2) + 0, 0, 10))
+_short = rail(562) | cut(box(200,200,100) | rot(0,0,45) | move(281 + 100*sqrt(2), 0, 10)) | cut(box(200,200,100) | rot(0,0,45) | move(-281 - 100*sqrt(2), 0, 10))
+frame_n = _long | move(0,223,0) | mat("carved", color=(0.25,0.12,0.055), roughness=0.36)
+frame_s = _long | rot(0,0,180) | move(0,-223,0) | mat("carved", color=(0.25,0.12,0.055), roughness=0.36)
+frame_e = _short | rot(0,0,-90) | move(348,0,0) | mat("carved", color=(0.25,0.12,0.055), roughness=0.36)
+frame_w = _short | rot(0,0,90) | move(-348,0,0) | mat("carved", color=(0.25,0.12,0.055), roughness=0.36)
+# a wandering tendril with leaves and small flowers in old gold all the way round
+_leafy = [sphere(1, segs=16, rings=8) | scale(8.6,3.4,1.9) | move(9,0,0) | rot(0,0,a) for a in [28,-28]] | union() | add(sphere(3.0, segs=16, rings=10) | move(0,0,0.6)) | mat("gold_leaf", color=(0.86,0.60,0.22), metallic=1.0, roughness=0.34)
+_bloom = [sphere(1, segs=16, rings=8) | scale(6.4,3.1,1.9) | move(8,0,0) | rot(0,0,60*k) for k in range(6)] | union() | add(sphere(3.6, segs=18, rings=10) | move(0,0,1)) | mat("gold_leaf", color=(0.86,0.60,0.22), metallic=1.0, roughness=0.34)
+_lx = [-336 + 32*i for i in range(22)]
+_sy = [-208 + 32*i for i in range(14)]
+inst(_leafy, at=[(x, 251, 21.6) for x in _lx] + [(x, -251, 21.6) for x in _lx] + [(376, y, 21.6) for y in _sy] + [(-376, y, 21.6) for y in _sy], rot=[(0,0,180*(i%2)) for i in range(22)] + [(0,0,180*(i%2)) for i in range(22)] + [(0,0,90 + 180*(i%2)) for i in range(14)] + [(0,0,90 + 180*(i%2)) for i in range(14)], name="tendril")
+inst(_bloom, at=[(x + 16, 251, 21.8) for x in _lx] + [(x + 16, -251, 21.8) for x in _lx] + [(376, y + 16, 21.8) for y in _sy] + [(-376, y + 16, 21.8) for y in _sy] + [(376,251,21.8),(-376,251,21.8),(376,-251,21.8),(-376,-251,21.8)], name="bloom")
+_pearl = sphere(2.2, segs=12, rings=8) | mat("gold_leaf", color=(0.86,0.60,0.22), metallic=1.0, roughness=0.3)
+inst(_pearl, at=[(-344 + 6*i, s*227, 17.4) for i in range(115) for s in [-1,1]] + [(s*352, -219 + 6*i, 17.4) for i in range(74) for s in [-1,1]], name="pearl")

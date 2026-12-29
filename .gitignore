@@ -1,0 +1,42 @@
+# Local media, rendered outputs, and copyrighted song audio
+media/
+mv/
+film_final/
+film_reel/
+
+# Binary / generated artifacts
+*.mp4
+*.mkv
+*.mov
+*.mp3
+*.wav
+*.flac
+*.glb
+*.gltf
+*.fbx
+*.blend
+*.blend1
+*.npz
+*.npy
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.so
+*.o
+*.damaged
+*.pending
+
+# Python & environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Local secrets, logs, OS files
+.env
+.env.*
+budget.json
+*.log
+.DS_Store

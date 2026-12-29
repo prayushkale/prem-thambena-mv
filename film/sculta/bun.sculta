@@ -1,0 +1,25 @@
+units("mm")
+# Aboli's low round bun at a person's size. She looks towards -y, up is +z: the bun stands out to +y from the back of her head, whose surface is y = 0.
+# The hair is combed over a ring from the hole in its middle outwards, with a swirl. Around it a garland of aboli, the orange flower she is named after, and a few mogra buds.
+_hair = (0.022,0.012,0.009)
+_n = 27
+_f = [205 - 250*i/(_n-1) for i in range(_n)]
+_r = [27.5 + 21.5*cos(a*pi/180) for a in _f]
+# one lock over the ring: a = where on the ring, up = a little higher or lower than its neighbours
+def over(a, up) = [(_r[i]*cos(a + 0.95*i/(_n-1)) + up*cos(a)*0.4, 13 + (20.5 + up)*sin(_f[i]*pi/180), _r[i]*sin(a + 0.95*i/(_n-1)) + up*sin(a)*0.4) for i in range(_n)]
+hair = [sweep(ellipse2d(1.0,1.0,segs=6), over(2*pi*(i + 0.4*rand(i,2))/104, 0.9*rand(i,3)), scales=[0.35 + 1.75*_r[k]/49 + 0.25*rand(i,4) for k in range(_n)], cap="round") for i in range(104)] | mat("hair", color=_hair, roughness=0.36)
+under = [torus(27.5, 19.6, segs=56, rings=24) | rot(90,0,0) | move(0,13,0), cyl(12, 6, segs=28) | rot(90,0,0) | move(0,12,0)] | mat("hair_deep", color=(0.010,0.006,0.005), roughness=0.6)
+# a loose end of hair tucked around the hole
+coil = sweep(ellipse2d(3.4,2.6,segs=10), [((13.5 - 2.2*u/40)*cos(2*pi*u/47), 26 + 3.5*u/40, (13.5 - 2.2*u/40)*sin(2*pi*u/47)) for u in range(41)], scales=[0.35 + 0.65*sin(pi*min(1, (u+2)/22)*0.5)*(1 - 0.8*max(0, (u-30)/10)) for u in range(41)], cap="round") | mat("hair", color=_hair, roughness=0.36)
+# aboli: five soft petals that open to one side like a fan, on a thin tube
+_petal = sphere(1, segs=12, rings=8) | scale(3.5, 0.62, 5.0) | move(0,0,5.6) | rot(-16,0,0)
+_fan = [_petal | scale(1, 1, 1 - 0.09*abs(k)) | rot(0, 41*k, 0) for k in (-2, -1, 0, 1, 2)]
+def ring(m, y, r, lean, off, sd) = [_fan[k] | rot(lean + 40*(rand(i,sd) - 0.5), 60*(rand(i,sd+1) - 0.5), 70*(rand(i,sd+2) - 0.5)) | scale(0.92 + 0.22*rand(i,sd+3)) | move(0, y + 2.5*(rand(i,sd+4) - 0.5), r) | rot(0, 360*(i+off)/m, 0) for i in range(m) for k in range(5)]
+aboli_a = ring(26, 3, 46.5, 46, 0, 11) + ring(27, 7, 49, 22, 0.5, 21) | mat("aboli", color=(0.90,0.27,0.10), roughness=0.62)
+aboli_b = ring(27, 11.5, 50, -6, 0.1, 31) + ring(27, 16, 49.5, -32, 0.6, 51) | mat("aboli", color=(0.90,0.27,0.10), roughness=0.62)
+aboli_c = ring(26, 20, 48, -58, 0.3, 61) | mat("aboli", color=(0.90,0.27,0.10), roughness=0.62)
+_bud = revolve([(0,9.6),(1.5,8.4),(3.2,5.8),(3.7,3.0),(2.8,0.6),(1.35,-0.6),(1.05,-4.4),(0,-4.7)], segs=12)
+mogra = [_bud | scale(0.8) | rot(-14 + 30*(rand(i,43) - 0.5), 0, 0) | move(0, 12 + 12*(rand(i,42) - 0.5), 52.5) | rot(0, 360*(i + 0.3*rand(i,41))/12, 0) for i in range(12)] | mat("jasmine", color=(0.93,0.91,0.82), roughness=0.55)
+# the gold flower on its pin that closes a bun in Maharashtra, with a red stone
+gold = [cyl(11, 1.6, segs=40) | rot(90,0,0) | move(0,24.5,0), torus(10.6, 0.9, segs=48, rings=10) | rot(90,0,0) | move(0,25.6,0)] + [sphere(1, segs=14, rings=8) | scale(2.1, 1.5, 3.4) | move(0, 26, 6.9) | rot(0, 45*k, 0) for k in range(8)] + [sphere(0.95, segs=10, rings=8) | move(0, 26.2, 10.6) | rot(0, 22.5*k, 0) for k in range(16)] | mat("gold", color=(0.93,0.64,0.20), metallic=1.0, roughness=0.26)
+stone = sphere(1, segs=24, rings=14) | scale(3.0, 2.4, 3.0) | move(0,26.4,0) | mat("ruby", color=(0.42,0.01,0.03), roughness=0.08)

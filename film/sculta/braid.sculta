@@ -1,0 +1,34 @@
+units("mm")
+# Mogra's plait at a person's size: hangs straight down from the back of her head (the origin; the first 12 mm are inside), 405 mm long; woman.py makes it 1.45 times as large, because her head is a doll's,
+# its outer face towards +y. rope.py bends it.
+# Three strands cross as in a real plait; each is a bundle of fine locks around a dark core. Every lock runs steadily downward and moves only sideways,
+# so that nothing can fold into itself. A garland of mogra buds where it leaves her head, a gold thread and a tassel at the end.
+_hair = (0.022,0.012,0.009)
+_n = 124
+_long = 317
+_top = 12
+_w = 2*pi/60
+_t = [i/(_n-1) for i in range(_n)]
+_g = [(1 - 0.34*t)*(0.72 + 0.28*min(1, t*7)) for t in _t]
+_c = [[_w*_long*t + 2*pi*k/3 for t in _t] for k in range(3)]
+# how much wider a level cut through a slanting strand is
+_wx = [[sqrt(1 + (0.0115*_w*1000*cos(a))*(0.0115*_w*1000*cos(a))) for a in _c[k]] for k in range(3)]
+_wy = [[sqrt(1 + (0.0114*_w*1000*cos(2*a))*(0.0114*_w*1000*cos(2*a))) for a in _c[k]] for k in range(3)]
+# a lock of strand k at angle f of its rim, r = how far out; it turns slowly around the strand and wanders a little
+def lock(k, f, r, wob) = [(_g[i]*(11.5*sin(_c[k][i]) + r*6.6*_wx[k][i]*cos(f + 2.6*_t[i]) + wob*sin(0.13*i + 7*f)), _g[i]*(5.7*sin(2*_c[k][i]) + r*4.7*_wy[k][i]*sin(f + 2.6*_t[i])), _top - _long*_t[i]) for i in range(_n)]
+def bundle(k) = [sweep(ellipse2d(1.15 + 0.45*rand(9*j+k,3), 0.95, segs=5), lock(k, 2*pi*(j + 0.5*rand(9*j+k,4))/30, 0.95 + 0.11*rand(9*j+k,5), 0.5*rand(9*j+k,7) - 0.25), scales=_g, cap="flat") for j in range(30)]
+def heart(k) = sweep(ellipse2d(3.6,3.2,segs=8), lock(k, 0, 0, 0), scales=_g, cap="round")
+core = [heart(k) for k in range(3)] | mat("hair_deep", color=(0.010,0.006,0.005), roughness=0.6)
+one = bundle(0) | mat("hair", color=_hair, roughness=0.36)
+two = bundle(1) | mat("hair", color=_hair, roughness=0.36)
+three = bundle(2) | mat("hair", color=_hair, roughness=0.36)
+# the end: gold thread wound five times, then a loose tassel
+thread = [torus(9.6 - 0.25*abs(k-2), 1.35, segs=40, rings=10) | scale(1.18,0.86,1) | move(0,0,_top - _long + 5 - 2.5*k) for k in range(5)] | mat("gold", color=(0.93,0.64,0.20), metallic=1.0, roughness=0.3)
+def wisp(j, f, r) = [((5 + 6.5*sin(pi*min(1, 1.25*u/12))*(1 - 0.55*u/12))*r*cos(f + 0.05*u)*1.15, (5 + 6.5*sin(pi*min(1, 1.25*u/12))*(1 - 0.55*u/12))*r*sin(f + 0.05*u)*0.8, _top - _long + 8 - (86 + 22*rand(j,31))*u/12) for u in range(13)]
+tassel = [sweep(ellipse2d(1.5,1.2,segs=5), wisp(j, 2.39996*j, sqrt((j+0.5)/60)), scale_end=0.25, cap="flat") for j in range(60)] | mat("hair", color=_hair, roughness=0.38)
+# mogra: buds like white drops on a pale green tube. Three close rows where the plait begins, then one bud in every second crossing down the outside
+_bud = revolve([(0,9.6),(1.5,8.4),(3.2,5.8),(3.7,3.0),(2.8,0.6),(1.35,-0.6),(1.05,-4.4),(0,-4.7)], segs=14)
+def around(m, z, tilt, off, big, sd) = [_bud | scale(big + 0.14*rand(i,sd)) | rot(tilt + 44*(rand(i,sd+1) - 0.5), 30*(rand(i,sd+2) - 0.5), 0) | rot(-90,0,0) | move(0, 0, z + 4*(rand(i,sd+3) - 0.5)) | move(0, 13.4, 0) | rot(0, 0, 360*(i+off)/m) | scale(1.18, 0.84, 1) for i in range(m)]
+_cuff = around(18, -11, 34, 0, 0.90, 41) + around(19, -16, 12, 0.5, 1.0, 51) + around(19, -21.5, -10, 0.1, 1.0, 61) + around(18, -27, -36, 0.6, 0.90, 71)
+_down = [_bud | scale(1.0 - 0.016*i) | rot(-58 + 18*(rand(i,81) - 0.5), 0, 26*(rand(i,82) - 0.5)) | move(0, 9.6 - 0.18*i, -55 - 40*i) for i in range(7)]
+mogra = _cuff + _down | mat("jasmine", color=(0.93,0.91,0.82), roughness=0.55)

@@ -1,0 +1,19 @@
+units("mm")
+# five brass bowls of rangoli colour, for a doll as big as bathtubs; each heap has slid a little to one side
+_b = revolve([(0,0),(34,0),(36,2),(35,7),(40,9),(60,17),(74,31),(80,47),(81.5,56),(84.6,58.4),(85,60.6),(83,62),(79.6,60),(76.6,48),(70.6,34),(57,21),(38,13),(0,12)], segs=144)
+_ring = [torus(78.6, 0.9, segs=144, rings=8) | move(0,0,42), torus(80.6, 0.9, segs=144, rings=8) | move(0,0,49)] | union()
+_sc = sphere(1, segs=14, rings=8) | scale(2.0,4.6,4.6)
+_bowl = _b | add(_ring) | add([_sc | rot(0,-44,0) | move(68.4,0,27.6) | rot(0,0,10*i) for i in range(36)] | union()) | mat("brass", color=(0.80,0.58,0.24), metallic=1.0, roughness=0.24)
+_at = [(-330,268,0),(-118,352,0),(116,356,0),(338,262,0),(452,60,0)]
+inst(_bowl, at=_at, rot=[(0,0,17),(0,0,60),(0,0,141),(0,0,222),(0,0,300)], name="bowl")
+def heap(seed, dx, dy, h) = loft([(44, [(74.6*cos(2*pi*i/72), 74.6*sin(2*pi*i/72)) for i in range(72)]), (52, [(73.6*cos(2*pi*i/72), 73.6*sin(2*pi*i/72)) for i in range(72)]), (58, [(dx*0.2 + 62*cos(2*pi*i/72), dy*0.2 + 62*sin(2*pi*i/72)) for i in range(72)]), (58 + h*0.45, [(dx*0.55 + 38*cos(2*pi*i/72), dy*0.55 + 38*sin(2*pi*i/72)) for i in range(72)]), (58 + h*0.82, [(dx*0.9 + 15*cos(2*pi*i/72), dy*0.9 + 15*sin(2*pi*i/72)) for i in range(72)]), (58 + h, [(dx + 3*cos(2*pi*i/72), dy + 3*sin(2*pi*i/72)) for i in range(72)])]) | deform("noise", amount=1.5, scale=0.09, octaves=5, seed=seed)
+heap_pink = heap(3, 8, -5, 34) | move(-330,268,0) | mat("powder_pink", color=(0.86,0.03,0.24), roughness=1.0)
+heap_yellow = heap(5, -9, -3, 30) | move(-118,352,0) | mat("powder_yellow", color=(0.98,0.74,0.03), roughness=1.0)
+heap_white = heap(8, 4, 8, 36) | move(116,356,0) | mat("powder_white", color=(0.88,0.85,0.80), roughness=1.0)
+heap_green = heap(11, 9, 3, 31) | move(338,262,0) | mat("powder_green", color=(0.03,0.42,0.13), roughness=1.0)
+heap_blue = heap(14, -6, 7, 33) | move(452,60,0) | mat("powder_blue", color=(0.03,0.10,0.62), roughness=1.0)
+# what was spilled beside each bowl when he filled them
+def spill(x, y, s) = icosphere(26, subdiv=4) | deform("noise", amount=3.4, scale=0.12, octaves=4, seed=2) | scale(s,0.66*s,0.09*s) | rot(0,0,37*s*10) | move(x,y,0.2)
+spill_pink = spill(-262,196,1.0) | add(spill(-300,176,0.4)) | mat("powder_pink", color=(0.86,0.03,0.24), roughness=1.0)
+spill_yellow = spill(-60,268,0.8) | add(spill(-88,256,0.34)) | mat("powder_yellow", color=(0.98,0.74,0.03), roughness=1.0)
+spill_green = spill(268,196,0.9) | add(spill(296,170,0.36)) | mat("powder_green", color=(0.03,0.42,0.13), roughness=1.0)

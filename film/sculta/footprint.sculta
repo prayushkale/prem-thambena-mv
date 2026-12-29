@@ -1,0 +1,5 @@
+units("mm")
+# the print of a doll's bare left foot in rangoli powder: 22 mm from heel to big toe, toes to +y, the arch on its inner side (+x). A skin thinner than the floor's dust
+_sole = [(-0.4,-10.8),(1.5,-10.4),(2.7,-9.0),(2.9,-7.0),(2.2,-4.8),(1.2,-2.6),(1.1,-0.4),(2.0,1.6),(3.6,3.4),(4.2,5.0),(3.6,6.2),(2.0,6.3),(0.2,5.6),(-1.8,4.8),(-3.4,3.6),(-4.2,1.8),(-4.1,-0.6),(-3.5,-3.4),(-3.2,-6.4),(-3.0,-8.8),(-2.0,-10.3)]
+def toe(x, y, rx, ry) = extrude2d(ellipse2d(rx, ry), 0, 0.25) | move(x, y, 0)
+print = union([extrude2d(_sole, 0, 0.25), toe(2.6, 8.9, 1.65, 2.1), toe(0.2, 8.5, 0.98, 1.25), toe(-1.6, 7.6, 0.88, 1.1), toe(-3.1, 6.4, 0.80, 0.98), toe(-4.3, 4.8, 0.70, 0.88)]) | mat("print", color=(0.8,0.1,0.3), roughness=1.0)

@@ -1,0 +1,20 @@
+units("mm")
+# one marigold head, about 36 mm wide: a pompom of small cupped petals that stand outwards, each a little different
+_p = sphere(1, segs=12, rings=6) | scale(4.6, 2.7, 0.42) | deform("bend", axis=x, angle=46) | mat("marigold", color=(0.97,0.46,0.02), roughness=0.6)
+_q = sphere(1, segs=12, rings=6) | scale(4.2, 2.3, 0.42) | deform("bend", axis=x, angle=52) | mat("marigold_deep", color=(0.90,0.27,0.01), roughness=0.6)
+def spots(n, el, r, k) = [(r*cos(el)*cos(2*pi*(i+0.5*(k%2))/n), r*cos(el)*sin(2*pi*(i+0.5*(k%2))/n), 7 + 0.86*r*sin(el)) for i in range(n)]
+def turns(n, el, k) = [(28*rand(i,20+k) - 14, -deg(el) + 26*rand(i,40+k) - 13, 360*(i+0.5*(k%2))/n + 12*rand(i,80+k) - 6) for i in range(n)]
+inst(_p, at=spots(24,-0.42,12.6,1), rot=turns(24,-0.42,1), name="a")
+inst(_p, at=spots(27,-0.20,13.4,2), rot=turns(27,-0.20,2), name="b")
+inst(_p, at=spots(28,0.02,13.8,3), rot=turns(28,0.02,3), name="c")
+inst(_p, at=spots(27,0.24,13.8,4), rot=turns(27,0.24,4), name="d")
+inst(_p, at=spots(26,0.40,13.7,5), rot=turns(26,0.62,5), name="e")
+inst(_p, at=spots(25,0.54,13.4,11), rot=turns(25,0.86,11), name="e2")
+inst(_p, at=spots(23,0.68,13.0,6), rot=turns(23,1.02,6), name="f")
+inst(_q, at=spots(20,0.80,12.6,12), rot=turns(20,1.12,12), name="f2")
+inst(_q, at=spots(18,0.87,12.6,7), rot=turns(18,1.18,7), name="g")
+inst(_q, at=spots(13,1.08,12.1,8), rot=turns(13,1.28,8), name="h")
+inst(_q, at=spots(8,1.29,11.7,9), rot=turns(8,1.40,9), name="i")
+inst(_q, at=spots(4,1.47,11.4,10), rot=turns(4,1.47,10), name="j")
+core = sphere(11.6, segs=24, rings=12) | scale(1,1,0.88) | move(0,0,7) | mat("marigold_deep", color=(0.90,0.27,0.01), roughness=0.6)
+calyx = revolve([(0,-10),(2.6,-10),(4.4,-7),(8.4,-2),(7,2),(0,2)], segs=24) | mat("calyx", color=(0.20,0.34,0.08), roughness=0.6)

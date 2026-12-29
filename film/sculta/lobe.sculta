@@ -1,0 +1,7 @@
+units("mm")
+# one lobe of a plait for a test figure, human millimetres
+_hair = (0.030,0.017,0.012)
+_s = [sweep(ellipse2d(6.2,5.0,segs=12), bezier([(-3 + 7.2*(k-1), 5*((k%2)*2-1)*0.0 - 6 + abs(k-1)*1.5, 25),(9 + 7.2*(k-1), -11 + abs(k-1)*2.0, 0),(-3 + 7.2*(k-1), -6 + abs(k-1)*1.5, -25)], segs=12), cap="round") for k in range(3)]
+lobe = sphere(1, segs=28, rings=20) | scale(15,10.5,25) | mat("hair", color=_hair, roughness=0.36)
+ring = torus(12,4.2,segs=28,rings=12) | scale(1.15,1,1.6) | move(60,0,0) | mat("gold", color=(0.95,0.68,0.22), metallic=1.0, roughness=0.25)
+tassel = cone(3, 12, 82, segs=20) | move(120,0,0) | mat("hair", color=_hair, roughness=0.38)

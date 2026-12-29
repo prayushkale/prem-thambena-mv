@@ -1,0 +1,4 @@
+units("mm")
+# steel tumbler, lidded box, plate with sweets: laddoos and a chakli spiral
+tumbler = revolve([(0,0),(27,0),(28.4,1.4),(29,4),(35.6,92),(37.2,95.4),(36.6,97),(34.8,95.6),(28,5),(26,3),(0,3)], segs=128) | mat("steel", color=(0.80,0.80,0.82), metallic=1.0, roughness=0.13)
+tumbler_rings = [torus(31.1, 0.55, segs=96, rings=12) | move(0,0,30), torus(31.6, 0.55, segs=96, rings=12) | move(0,0,36), torus(32.0, 0.55, segs=96, rings=12) | move(0,0,42)] | union() | mat("steel", color=(0.80,0.80,0.82), metallic=1.0, roughness=0.13)

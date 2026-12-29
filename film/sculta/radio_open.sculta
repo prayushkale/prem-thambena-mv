@@ -1,0 +1,201 @@
+units("mm")
+# an old wooden valve radio lying on its back for the Diwali cleaning, back and grille taken off. The loudspeaker's middle is the origin,
+# its cloth (the dance floor) is flat at z = 120. Table z = 0, front of the radio y = -165, the valves stand behind (+y)
+
+def brass(s) = s | mat("brass", color=(0.80,0.58,0.24), metallic=1.0, roughness=0.24)
+def chromed(s) = s | mat("chrome", color=(0.85,0.86,0.88), metallic=1.0, roughness=0.16)
+def alu(s) = s | mat("steel", color=(0.55,0.56,0.55), metallic=1.0, roughness=0.42)
+def black(s) = s | mat("black_enamel", color=(0.025,0.022,0.02), roughness=0.34)
+def bake(s) = s | mat("bakelite", color=(0.07,0.03,0.018), roughness=0.2)
+def cer(s) = s | mat("ceramic", color=(0.86,0.80,0.66), roughness=0.3)
+def cop(s) = s | mat("copper", color=(0.83,0.38,0.17), metallic=1.0, roughness=0.28)
+
+# ---- walnut case: rounded corners, brass beading, corner blocks, screws ----
+_out = rect2d(580, 412, r=44, segs=14)
+_in = rect2d(548, 380, r=28, segs=12)
+case = extrude2d(_out | cut2d(_in), 0, 82) | bevel(top_rim, 6, segs=5) | move(0,41,0) | mat("walnut", color=(0.33,0.17,0.09), roughness=0.32)
+front_board = extrude2d(_in, 0, 9) | move(0,41,0) | mat("walnut", color=(0.20,0.10,0.05), roughness=0.55)
+bead_top = extrude2d(rect2d(566, 398, r=37, segs=14) | cut2d(rect2d(561, 393, r=34.5, segs=14)), 81.2, 83.6) | move(0,41,0) | brass()
+bead_low = extrude2d(rect2d(584, 416, r=46, segs=14) | cut2d(rect2d(578, 410, r=43, segs=14)), 24, 29) | move(0,41,0) | brass()
+bead_mid = extrude2d(rect2d(583, 415, r=45.5, segs=14) | cut2d(rect2d(578, 410, r=43, segs=14)), 58, 60.5) | move(0,41,0) | brass()
+_block = box(30, 30, 64) | bevel(vertical, 6, segs=3)
+blocks = _block | move(-252,-118,41) | add(_block | move(252,-118,41)) | add(_block | move(-252,200,41)) | add(_block | move(252,200,41)) | mat("walnut", color=(0.28,0.14,0.07), roughness=0.5)
+_screw = revolve([(0,0),(6.2,0),(6,1.4),(4,2.8),(0,3.2)], segs=32) | cut(box(14, 1.2, 2.2), at=(0,0,3))
+inst(_screw | brass(), at=[(x, y, 73) for x in [-252,252] for y in [-118,200]], rot=[(0,0,a) for a in [20,75,130,40]], name="corner_screw")
+inst(_screw | scale(0.8,0.8,0.8) | brass(), at=[(-205 + 82*i, 232.6, 83) for i in range(6)], rot=[(0,0,37*i) for i in range(6)], name="rim_screw")
+# two knurled knobs on the right side
+_kn = revolve([(0,0),(22,0),(23,2),(22,4),(17,6),(17,19),(15,21),(0,21)], segs=80) | cut(box(2.4, 1.6, 14), at=[(17.4*cos(2*pi*i/36), 17.4*sin(2*pi*i/36), 13) for i in range(36)])
+_knob = _kn | rot(0,90,0)
+knobs = _knob | move(289,-45,44) | add(_knob | move(289,75,44)) | bake()
+_cap = revolve([(0,0),(10,0),(9,1.6),(0,2.4)], segs=48) | rot(0,90,0)
+knob_caps = _cap | move(310,-45,44) | add(_cap | move(310,75,44)) | brass()
+
+# ---- chassis: brushed metal trays on short pillars ----
+_tray = extrude2d(rect2d(532, 110, r=6, segs=6), 30, 34) | move(0,170,0) | cut(cyl(9, 20, segs=32), at=[(-240 + 68*i, 138, 32) for i in range(8)])
+tray_back = _tray | alu()
+lip = box(532, 2.4, 12) | move(0,116,39) | alu()
+_side = box(118, 262, 4) | cut(cyl(8, 20, segs=28), at=[(sx, sy, 0) for sx in [-36,36] for sy in [-105,-45,15,75,110]])
+tray_sides = _side | move(-206,-17,32) | add(_side | move(206,-17,32)) | alu()
+_pillar = cyl(6, 22, segs=24, z0=9)
+inst(_pillar | brass(), at=[(x, y, 0) for x in [-255,-155,155,255] for y in [-140,100]] + [(x, 215, 0) for x in [-250,0,250]], name="pillar")
+inst(_screw | chromed(), at=[(x, y, 34) for x in [-255,-155,155,255] for y in [-140,100]] + [(-258,218,34),(258,218,34),(-258,122,34),(258,122,34),(0,122,34)], name="tray_screw")
+
+# ---- valves: clear glass, grey plates between mica discs, a glowing heater, a bakelite base ----
+_glass = revolve([(19,12),(20.5,16),(21,56),(19.6,66),(14,73),(6,76.5),(3,82),(0.6,83),(0.6,82),(2.2,81),(5,75.6),(13,72),(18.4,65.4),(19.9,56),(19.4,16),(18,12),(19,12)], segs=56) | mat("valve_glass", color=(1.0,0.90,0.74), roughness=0.02, transmission=1.0, ior=1.12)
+_base = revolve([(0,0),(22,0),(23,2),(22,9),(20,11),(20,14),(0,14)], segs=56) | bake()
+_ring = torus(20.6, 1.3, segs=56, rings=10) | move(0,0,13) | brass()
+_plate = cyl(9.5, 36, segs=8, z0=24) | cut(cyl(8.3, 50, segs=8), at=(0,0,42)) | cut(box(3.4, 30, 22), at=(0,0,42)) | cut(box(30, 3.4, 22), at=(0,0,42))
+_plates = _plate | mat("anode", color=(0.14,0.14,0.15), metallic=0.8, roughness=0.45)
+_mica = cyl(14, 0.8, segs=40, z0=22.6) | add(cyl(14, 0.8, segs=40, z0=60.4)) | mat("mica", color=(0.80,0.74,0.62), roughness=0.2)
+_heat = tube([(2.6*cos(2*pi*4*i/80), 2.6*sin(2*pi*4*i/80), 25 + 34*i/80) for i in range(81)], r=0.9) | mat("heater", color=(1.0,0.45,0.10), roughness=0.5, emissive=(1.0,0.36,0.05), emissive_strength=28)
+_rods = cyl(0.7, 58, segs=8, z0=12) | move(11.6,0,0) | add(cyl(0.7, 58, segs=8, z0=12) | move(-11.6,0,0)) | add(cyl(0.7, 58, segs=8, z0=12) | move(0,11.6,0)) | add(cyl(0.7, 50, segs=8, z0=12) | move(0,-11.6,0)) | chromed()
+_get = torus(5, 0.8, segs=28, rings=8) | move(0,0,68) | chromed()
+_at = [(-226,178,34), (-168,194,34), (-103,172,34), (112,184,34), (190,172,34)]
+_sc = [1.2, 1.32, 1.04, 1.16, 1.34]
+inst(_glass, at=_at, scale=_sc, name="v_glass")
+inst(_base, at=_at, scale=_sc, name="v_base")
+inst(_ring, at=_at, scale=_sc, name="v_ring")
+inst(_plates, at=_at, scale=_sc, name="v_plate")
+inst(_mica, at=_at, scale=_sc, name="v_mica")
+inst(_heat, at=_at, scale=_sc, name="v_heat")
+inst(_rods, at=_at, scale=_sc, name="v_rods")
+inst(_get, at=_at, scale=_sc, name="v_get")
+_st = [(-212,78,34), (214,84,34)]
+inst(_glass, at=_st, scale=[0.98,0.9], name="s_glass")
+inst(_base, at=_st, scale=[0.98,0.9], name="s_base")
+inst(_ring, at=_st, scale=[0.98,0.9], name="s_ring")
+inst(_plates, at=_st, scale=[0.98,0.9], name="s_plate")
+inst(_mica, at=_st, scale=[0.98,0.9], name="s_mica")
+inst(_heat, at=_st, scale=[0.98,0.9], name="s_heat")
+inst(_rods, at=_st, scale=[0.98,0.9], name="s_rods")
+
+# ---- aluminium can coils, smoothing cans, transformer ----
+_can = revolve([(0,0),(17,0),(18.6,2),(17,4),(17,62),(14.6,65),(0,66)], segs=48) | cut(cyl(3.4, 16, segs=20), at=[(-6,0,66),(6,0,66)]) | mat("cast_aluminium", color=(0.80,0.80,0.78), metallic=1.0, roughness=0.34)
+inst(_can, at=[(-40,190,34), (236,134,34)], name="if_can")
+_el = revolve([(0,0),(15,0),(16.4,3),(15,6),(15,48),(16.2,51),(15,54),(12,55),(0,55)], segs=48) | mat("chrome", color=(0.72,0.74,0.78), metallic=1.0, roughness=0.3)
+inst(_el, at=[(190,20,34), (228,32,34)], name="can")
+_lug = cyl(2.2, 8, segs=12, z0=54) | brass()
+inst(_lug, at=[(190,20,34), (228,32,34)], name="can_lug")
+_lam = box(70, 1.7, 50) | bevel(vertical, 0.4, segs=2)
+inst(_lam | mat("iron", color=(0.10,0.10,0.11), metallic=0.9, roughness=0.42), at=[(212, -72 + 2.2*i, 59) for i in range(18)], name="lamination")
+_wind = tube([(212 + 23*cos(2*pi*4*i/160), -53 + 30*sin(2*pi*4*i/160), 73 + 14*i/160) for i in range(161)], r=1.5)
+winding = _wind | cop()
+clamp = box(82, 46, 4) | move(212,-53,36) | add(box(8, 46, 58) | move(173,-53,63)) | add(box(8, 46, 58) | move(251,-53,63)) | black()
+
+# ---- copper coils on ceramic formers ----
+def coil(r, n, h, w) = tube([(r*cos(2*pi*n*i/(n*24)), r*sin(2*pi*n*i/(n*24)), h*i/(n*24)) for i in range(n*24 + 1)], r=w)
+_former = cyl(16, 58, segs=40, z0=0) | cut(cyl(12, 80, segs=32), at=(0,0,30)) | cer()
+inst(_former, at=[(-245,135,34), (158,140,34), (-205,-122,34)], scale=[(1,1,1),(0.9,0.9,0.9),(0.8,0.8,0.8)], name="former")
+inst(coil(17, 10, 44, 1.3) | move(0,0,8) | cop(), at=[(-245,135,34), (158,140,34), (-205,-122,34)], scale=[(1,1,1),(0.9,0.9,0.9),(0.8,0.8,0.8)], name="coil")
+# a flat spiral aerial coil by the right front corner
+_sp = tube([((8 + 30*i/240)*cos(2*pi*7*i/240), (8 + 30*i/240)*sin(2*pi*7*i/240), 0) for i in range(241)], r=1.2)
+spiral = _sp | move(215,-118,44) | cop()
+spiral_disc = cyl(42, 4, segs=56, z0=38) | move(215,-118,0) | bake()
+
+# ---- tuning drum with its string, pulleys and pointer scale ----
+_drum = revolve([(0,0),(50,0),(52,2),(48,5),(48,9),(52,12),(50,14),(0,14)], segs=96) | cut(cyl(13, 40, segs=24), at=[(29*cos(2*pi*i/5), 29*sin(2*pi*i/5), 7) for i in range(5)])
+drum_wheel = _drum | move(-207,-30,62) | brass()
+drum_hub = revolve([(0,0),(11,0),(11,8),(8,10),(0,10)], segs=40) | move(-207,-30,76) | black()
+drum_axle = cyl(4, 52, segs=20, z0=34) | move(-207,-30,0) | chromed()
+_pul = revolve([(0,0),(9,0),(10,1.5),(7,3),(7,5),(10,6.5),(9,8),(0,8)], segs=40)
+_pp = [(-250,58), (-165,58), (-165,-105)]
+inst(_pul | brass(), at=[(x, y, 65) for x,y in _pp], name="pulley")
+inst(cyl(2.4, 36, segs=12, z0=34) | chromed(), at=[(x, y, 0) for x,y in _pp] + [(x, y, 40) for x,y in _pp], name="pin")
+string = tube([(-258,-30,69), (-259,58,69), (-250,67.5,69), (-165,67.5,69), (-156,58,69), (-156,-105,69), (-165,-114,69), (-207,-82,69), (-244,-64,69), (-258,-30,69)], r=0.8) | mat("cord_red", color=(0.62,0.08,0.05), roughness=0.6)
+pointer = box(3, 22, 2) | move(-207,67.5,72) | mat("cord_red", color=(0.75,0.10,0.05), roughness=0.4)
+
+# ---- variable capacitor: two fans of thin plates ----
+_fan = extrude2d(fillet2d([(-30,0,0),(30,0,0),(27,16,9),(14,28,9),(-14,28,9),(-27,16,9)], segs=5), 0, 1.0) | rot(90,0,0)
+inst(_fan | chromed(), at=[(28, 160 + 5*i, 70) for i in range(10)], name="vane")
+_fix = extrude2d(rect2d(56, 26, r=4, segs=4), 0, 1.0) | rot(90,0,0)
+inst(_fix | brass(), at=[(28, 162.5 + 5*i, 56) for i in range(10)], name="stator")
+vc_ends = box(70, 3, 44) | move(28,155,56) | add(box(70, 3, 44) | move(28,212,56)) | alu()
+vc_axle = cyl(3, 74, segs=16, axis=y) | move(28,184,70) | brass()
+
+# ---- ceramic capacitors, resistors with their bands, little discs ----
+def lying(r, h) = revolve([(0,-h/2),(r*0.5,-h/2),(r,-h/2 + 2),(r,h/2 - 2),(r*0.5,h/2),(0,h/2)], segs=28) | rot(0,90,0)
+_tc = lying(6.5, 30) | cer()
+_p1 = [(-95,-139,48), (60,-142,48), (-60,142,44), (-185,128,46), (135,128,46), (180,-130,46), (95,143,44)]
+_r1 = [(0,0,8), (0,0,-5), (0,0,70), (0,0,20), (0,0,-40), (0,0,55), (0,0,80)]
+inst(_tc, at=_p1, rot=_r1, name="cap_tube")
+inst(cyl(0.8, 46, segs=8, axis=x) | chromed(), at=_p1, rot=_r1, name="cap_lead")
+_res = lying(4, 18) | mat("resistor", color=(0.58,0.34,0.16), roughness=0.45)
+_p2 = [(-20,-141,42), (115,-136,40), (-150,-134,44), (-70,132,40), (70,128,40), (-222,30,46), (206,130,42)]
+_r2 = [(0,0,-4), (0,0,12), (0,0,30), (0,0,-25), (0,0,8), (0,0,95), (0,0,-70)]
+inst(_res, at=_p2, rot=_r2, name="res")
+def band(px) = cyl(4.3, 2, segs=28, axis=x) | move(px,0,0)
+inst(band(-4) | mat("band_red", color=(0.6,0.05,0.03), roughness=0.4), at=_p2, rot=_r2, name="band_a")
+inst(band(0) | mat("band_violet", color=(0.22,0.06,0.35), roughness=0.4), at=_p2, rot=_r2, name="band_b")
+inst(band(4) | brass(), at=_p2, rot=_r2, name="band_c")
+inst(cyl(0.7, 32, segs=8, axis=x) | chromed(), at=_p2, rot=_r2, name="res_lead")
+_disc = sphere(1, segs=28, rings=14) | scale(8,3,8) | mat("disc_cap", color=(0.82,0.34,0.06), roughness=0.3)
+inst(_disc, at=[(30,-143,42), (-118,-144,40), (148,-112,46), (-140,120,48), (48,136,44)], rot=[(0,0,10),(0,0,-20),(0,0,60),(0,0,40),(0,0,-8)], name="disc")
+# tag strips with soldered lugs along the front
+_strip = box(120, 10, 4) | bake()
+inst(_strip, at=[(-62,-145,30), (82,-145,30)], name="strip")
+inst(cyl(1.8, 9, segs=10, z0=0) | chromed(), at=[(-116 + 18*i, -145, 31) for i in range(7)] + [(28 + 18*i, -145, 31) for i in range(7)], name="tag")
+inst(sphere(2.6, segs=14, rings=8) | mat("solder", color=(0.62,0.63,0.66), metallic=1.0, roughness=0.28), at=[(-116 + 18*i, -145, 39) for i in range(7)] + [(28 + 18*i, -145, 39) for i in range(7)], name="joint")
+
+# ---- cloth covered wires ----
+def wire(p) = tube(bezier(p, segs=40), r=2.1)
+def red(s) = s | mat("wire_red", color=(0.55,0.05,0.04), roughness=0.75)
+def yel(s) = s | mat("wire_yellow", color=(0.85,0.55,0.05), roughness=0.75)
+def grn(s) = s | mat("wire_green", color=(0.05,0.30,0.14), roughness=0.75)
+def blu(s) = s | mat("wire_blue", color=(0.05,0.11,0.38), roughness=0.75)
+w1 = wire([(-226,170,44), (-200,110,88), (-150,150,30), (-112,128,40)]) | red()
+w2 = wire([(212,-40,90), (270,-5,110), (170,60,70), (190,20,92)]) | red()
+w3 = wire([(-103,165,42), (-80,108,80), (-30,150,30), (-40,185,42)]) | yel()
+w4 = wire([(-207,-122,82), (-150,-150,90), (-150,-120,30), (-116,-145,38)]) | yel()
+w5 = wire([(112,178,42), (90,112,78), (170,115,40), (158,140,90)]) | grn()
+w6 = wire([(136,-145,38), (170,-150,80), (170,-95,60), (212,-72,80)]) | grn()
+w7 = wire([(190,165,44), (245,120,95), (262,60,40), (228,32,92)]) | blu()
+w8 = wire([(-245,135,84), (-262,90,100), (-230,20,30), (-222,30,46)]) | blu()
+w9 = wire([(-62,-141,36), (-20,-128,20), (60,-130,44), (82,-145,38)]) | blu()
+
+# ---- the loudspeaker: basket, paper cone, a brass-screwed ring, and the woven cloth stretched over it ----
+_bask = revolve([(46,18),(50,18),(126,98),(133,104),(133,108),(124,108),(46,24)], segs=96)
+_w1 = box(58, 300, 58) | move(0,0,66)
+basket = _bask | cut(_w1) | cut(_w1 | rot(0,0,45)) | cut(_w1 | rot(0,0,90)) | cut(_w1 | rot(0,0,135)) | brass()
+paper_cone = revolve([(40,36),(43,36),(112,104),(114,107),(111,107),(40,39),(40,36)], segs=96) | mat("cone_paper", color=(0.62,0.42,0.22), roughness=0.85)
+magnet = revolve([(0,9),(44,9),(46,12),(46,34),(42,37),(0,37)], segs=64) | alu()
+ring = revolve([(120.4,108),(137,108),(137.6,114),(135,118.4),(130,119.4),(123,119),(121,116.6),(120.4,116.6),(120.4,108)], segs=128) | black()
+ring_gilt = torus(136.4, 1.5, segs=128, rings=10) | move(0,0,116.4) | brass()
+inst(_screw | scale(0.9,0.9,0.7) | brass(), at=[(129*cos(2*pi*(i + 0.5)/8), 129*sin(2*pi*(i + 0.5)/8), 119) for i in range(8)], rot=[(0,0,53*i) for i in range(8)], name="ring_screw")
+_prof = [(0,120)] + [(4*i,120) for i in range(1,29)] + [(116,119.5),(119,118.2),(121,116.4),(122,113),(120.6,113),(119.8,116),(117.6,117.6),(115,118.3)] + [(4*(28 - i),118.8) for i in range(28)] + [(0,118.8)]
+spk_cloth = revolve(_prof, segs=128) | mat("spk_weave", color=(0.36,0.10,0.07), roughness=0.85)
+_wp = [(-107 + 5.35*k, sqrt(12100 - (-107 + 5.35*k)**2)) for k in range(41)]
+_warp = [tube([(a, -h + 2*h*i/36, 119.66) for i in range(37)], r=0.75, segs=6) for a, h in _wp]
+_fp = [(-104.3 + 5.35*k, sqrt(12100 - (-104.3 + 5.35*k)**2)) for k in range(40)]
+_weft = [tube([(-h + 2*h*i/36, b, 119.6) for i in range(37)], r=0.75, segs=6) for b, h in _fp]
+spk_cloth_warp = _warp | mat("thread_wine", color=(0.34,0.085,0.045), roughness=0.75)
+spk_cloth_weft = _weft | mat("thread_dark", color=(0.22,0.05,0.04), roughness=0.8)
+spk_cloth_hem = torus(112.6, 0.8, segs=128, rings=8) | move(0,0,119.7) | add(torus(116, 0.6, segs=128, rings=8) | move(0,0,119.3)) | mat("thread_gold", color=(0.62,0.40,0.14), metallic=0.6, roughness=0.45)
+
+# ---- small valves and coils in the four corners round the speaker ----
+_cn = [(-138,-112,34), (138,-112,34), (-134,122,34), (136,124,34)]
+inst(_glass, at=_cn, scale=0.74, name="c_glass")
+inst(_base, at=_cn, scale=0.74, name="c_base")
+inst(_ring, at=_cn, scale=0.74, name="c_ring")
+inst(_plates, at=_cn, scale=0.74, name="c_plate")
+inst(_mica, at=_cn, scale=0.74, name="c_mica")
+inst(_heat, at=_cn, scale=0.74, name="c_heat")
+inst(_rods, at=_cn, scale=0.74, name="c_rods")
+_floor = extrude2d(rect2d(280, 262, r=8, segs=6), 9, 14) | move(0,-17,0)
+mid_plate = _floor | cut(cyl(8, 20, segs=28), at=[(sx, sy, 11) for sx in [-122,122] for sy in [-78,-30,20,70]]) | alu()
+
+# ---- the radio's side towards us: a brass maker's plate, studs and two scrolls ----
+plate = extrude2d(rect2d(132, 30, r=8, segs=8), 0, 2) | rot(90,0,0) | move(0,-164.6,42) | brass()
+plate_rim = extrude2d(rect2d(124, 23, r=6, segs=8) | cut2d(rect2d(120, 19, r=5, segs=8)), 2, 2.9) | rot(90,0,0) | move(0,-164.6,42) | black()
+maker = text3d("SWARA", height=12, depth=1.6) | rot(90,0,0) | move(-25,-166.6,36) | black()
+_stud = sphere(3.4, segs=18, rings=10) | scale(1,0.55,1)
+inst(_stud | brass(), at=[(x, -164.8, z) for x in [-240,-212,-184,-156,-128,-100, 100,128,156,184,212,240] for z in [42]], name="stud")
+_scr = tube([((3 + 2.3*a)*cos(a), 0, (3 + 2.3*a)*sin(a)) for a in [0.2*i for i in range(40)]], r=1.3)
+scroll_l = _scr | move(-83,-165.6,42) | brass()
+scroll_r = _scr | rot(0,180,0) | move(83,-165.6,42) | brass()
+
+# ---- the little lights of the night city: amber jewel lamps on brass sockets, and a lit dial lamp under the cone ----
+_sock = revolve([(0,0),(5,0),(5,3),(3.6,4),(3.6,7),(0,7)], segs=24) | brass()
+_jewel = sphere(3.4, segs=16, rings=10) | mat("jewel", color=(1.0,0.55,0.12), roughness=0.15, emissive=(1.0,0.45,0.06), emissive_strength=14)
+_jp = [(-255,150), (-190,214), (-70,214), (0,205), (78,214), (152,214), (255,155), (-252,20), (254,-10), (-120,-130), (122,-128), (-175,-138), (-64,-124), (64,-124)]
+inst(_sock, at=[(x, y, 34) for x,y in _jp], name="socket")
+inst(_jewel, at=[(x, y, 43) for x,y in _jp], name="jewels")
